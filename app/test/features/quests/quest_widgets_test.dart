@@ -240,7 +240,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const Key('quest-close')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('town-room-button')));
+      await tester.tap(find.byKey(const Key('town-room-house-button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('room-quest-button')), findsOneWidget);
       expect(tester.takeException(), isNull);

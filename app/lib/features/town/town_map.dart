@@ -39,6 +39,8 @@ import '../../core/database/models.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/press_bounce.dart';
 import '../arena/arena_config.dart';
+import '../leaderboard/hall_of_fame_config.dart';
+import '../leaderboard/hall_of_fame_plaque.dart';
 import '../unlocks/unlock_config.dart';
 import 'town_assets.dart';
 import 'town_roads.dart';
@@ -55,6 +57,8 @@ class TownMap extends StatefulWidget {
     required this.onAreaTap,
     required this.onRoomTap,
     this.onArenaTap,
+    this.onHallOfFameTap,
+    this.homeName = '',
     this.showFountain = false,
   });
 
@@ -64,6 +68,12 @@ class TownMap extends StatefulWidget {
 
   /// Bấm khu Đấu trường (T2-10); null thì không hiện khu này.
   final VoidCallback? onArenaTap;
+
+  /// Bấm Đài vinh danh (Bảng vinh danh); null thì không hiện.
+  final VoidCallback? onHallOfFameTap;
+
+  /// Tên nhân vật hiện trên nhãn nhà hồng ("Nhà của Tên"); rỗng thì "Nhà của bạn".
+  final String homeName;
 
   /// Hiện đài phun nước (phần thưởng mở khóa T4-04, khi bé thành thạo đủ
   /// số dạng bài; xem `unlock_config.dart`).
@@ -413,6 +423,14 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
               height: h * arenaTownHeight / townFrameHeight,
               child: Image.asset(arenaBuildingAsset, fit: BoxFit.contain),
             ),
+          if (hallOfFameArtReady && widget.onHallOfFameTap != null)
+            Positioned(
+              left: w * hallOfFameTownLeft / townFrameWidth,
+              top: h * hallOfFameTownTop / townFrameHeight,
+              width: w * hallOfFameTownWidth / townFrameWidth,
+              height: h * hallOfFameTownHeight / townFrameHeight,
+              child: Image.asset(hallOfFameBuildingAsset, fit: BoxFit.contain),
+            ),
           if (widget.showFountain) _fountainLayer(w, h),
           ..._dynamicLayers(w, h),
           ..._tapZones(w, h),
@@ -646,7 +664,38 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
     // mà không tràn — chữ nhỏ ở cỡ này chỉ để test, máy thật dùng
     // cỡ đầy đủ).
     final onArenaTap = widget.onArenaTap;
+    final onHallTap = widget.onHallOfFameTap;
     return [
+      if (onHallTap != null)
+        hallOfFameArtReady
+            ? Positioned(
+                left: w * hallOfFameTownLeft / townFrameWidth,
+                top: h * hallOfFameTownTop / townFrameHeight,
+                width: w * hallOfFameTownWidth / townFrameWidth,
+                height: h * hallOfFameTownHeight / townFrameHeight,
+                child: PressBounce(
+                  child: GestureDetector(
+                    key: const Key('town-hall-of-fame'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onHallTap,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              )
+            : Positioned(
+                left: w * hallOfFamePlaqueLeft / townFrameWidth,
+                top: h * hallOfFamePlaqueTop / townFrameHeight,
+                width: w * hallOfFamePlaqueWidth / townFrameWidth,
+                height: h * hallOfFamePlaqueHeight / townFrameHeight,
+                child: PressBounce(
+                  child: GestureDetector(
+                    key: const Key('town-hall-of-fame'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onHallTap,
+                    child: const HallOfFamePlaque(),
+                  ),
+                ),
+              ),
       if (onArenaTap != null)
         Positioned(
           left: w * arenaTownLeft / townFrameWidth,
@@ -747,14 +796,30 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
         ),
       place(
         townAreas.length,
-        GamePlaque(
-          text: 'Phòng của bé',
-          scale: scale,
-          color: const Color(0xFFE58FB0),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GamePlaque(
+            text: widget.homeName.trim().isEmpty
+                ? 'Nhà của bạn'
+                : 'Nhà của ${widget.homeName.trim()}',
+            scale: scale,
+            color: const Color(0xFFE58FB0),
+          ),
         ),
         widget.onRoomTap,
         const Key('town-room-sign'),
       ),
+      if (widget.onHallOfFameTap != null && hallOfFameArtReady)
+        at(
+          const Offset(hallOfFameTownSignX, hallOfFameTownSignY),
+          GamePlaque(
+            text: 'Đài vinh danh',
+            scale: scale,
+            color: const Color(0xFF8C6BB0),
+          ),
+          widget.onHallOfFameTap!,
+          const Key('town-hall-of-fame-sign'),
+        ),
       if (widget.onArenaTap != null)
         at(
           const Offset(arenaTownSignX, arenaTownSignY),

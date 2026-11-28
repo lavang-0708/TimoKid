@@ -1624,73 +1624,90 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                             if (mounted) _refresh();
                           },
                         ),
+                        const SizedBox(height: 4),
+                        MailHudButton(
+                          key: const Key('room-mail-button'),
+                          showDot: _mailDot,
+                          onPressed: () async {
+                            final id = _childId;
+                            if (id == null) return;
+                            ref.read(soundServiceProvider).playTap();
+                            await showMailboxDialog(context, id);
+                            if (mounted) _refresh();
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: GameHudBar(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (profile != null)
+                            if (profile != null) ...[
                               Flexible(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        profile.name,
-                                        key: const Key('room-character-name'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: gameOutlinedText(16),
-                                      ),
-                                      if (_hasTitle)
-                                        const FittedBox(
-                                          child: TitleChip(fontSize: 10),
+                                child: GameHudBar(
+                                  key: const Key('room-name-chip'),
+                                  children: [
+                                    Flexible(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
                                         ),
-                                    ],
-                                  ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              profile.name,
+                                              key: const Key(
+                                                'room-character-name',
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: gameOutlinedText(16),
+                                            ),
+                                            if (_hasTitle)
+                                              const FittedBox(
+                                                child: TitleChip(fontSize: 10),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            GameStat(
-                              icon: Icons.monetization_on_rounded,
-                              image: '$uiArt/ui_coin.webp',
-                              color: const Color(0xFFF5B83D),
-                              text: '$_xu',
-                              textKey: const Key('room-xu-balance'),
+                              const SizedBox(width: 6),
+                            ],
+                            GameHudBar(
+                              children: [
+                                GameStat(
+                                  icon: Icons.monetization_on_rounded,
+                                  image: '$uiArt/ui_coin.webp',
+                                  color: const Color(0xFFF5B83D),
+                                  text: '$_xu',
+                                  textKey: const Key('room-xu-balance'),
+                                ),
+                                GameStat(
+                                  icon: Icons.diamond_rounded,
+                                  image: '$uiArt/ui_gem.webp',
+                                  color: const Color(0xFFA07BE0),
+                                  text: '$_gems',
+                                  textKey: const Key('room-gem-balance'),
+                                ),
+                                GameStat(
+                                  icon: Icons.star_rounded,
+                                  image: '$uiArt/ui_star.webp',
+                                  color: const Color(0xFFFFC94D),
+                                  text: _unlocked
+                                      ? '$total/$total'
+                                      : '$_done/$total',
+                                  textKey: const Key('room-progress-text'),
+                                ),
+                                const SyncStatusIcon(),
+                              ],
                             ),
-                            GameStat(
-                              icon: Icons.diamond_rounded,
-                              image: '$uiArt/ui_gem.webp',
-                              color: const Color(0xFFA07BE0),
-                              text: '$_gems',
-                              textKey: const Key('room-gem-balance'),
-                            ),
-                            GameStat(
-                              icon: Icons.star_rounded,
-                              image: '$uiArt/ui_star.webp',
-                              color: const Color(0xFFFFC94D),
-                              text: _unlocked
-                                  ? '$total/$total'
-                                  : '$_done/$total',
-                              textKey: const Key('room-progress-text'),
-                            ),
-                            MailHudButton(
-                              key: const Key('room-mail-button'),
-                              showDot: _mailDot,
-                              onPressed: () async {
-                                final id = _childId;
-                                if (id == null) return;
-                                ref.read(soundServiceProvider).playTap();
-                                await showMailboxDialog(context, id);
-                                if (mounted) _refresh();
-                              },
-                            ),
-                            const SyncStatusIcon(),
                           ],
                         ),
                       ),

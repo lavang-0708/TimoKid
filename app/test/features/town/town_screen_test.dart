@@ -16,6 +16,7 @@ import 'package:timokid/features/building/building_screen.dart';
 import 'package:timokid/features/daily_set/daily_set_service.dart';
 import 'package:timokid/features/ladder/ladder_service.dart';
 import 'package:timokid/features/math/math_screen.dart';
+import 'package:timokid/features/leaderboard/leaderboard_screen.dart';
 import 'package:timokid/features/onboarding/onboarding_model.dart';
 import 'package:timokid/features/onboarding/onboarding_service.dart';
 import 'package:timokid/features/room/room_screen.dart';
@@ -77,6 +78,11 @@ void main() {
           path: MathScreen.route,
           builder: (context, state) =>
               MathScreen(args: state.extra as MathScreenArgs?),
+        ),
+        GoRoute(
+          path: LeaderboardScreen.route,
+          builder: (context, state) =>
+              const Scaffold(key: Key('leaderboard-stub')),
         ),
         GoRoute(
           path: RoomScreen.route,
@@ -210,6 +216,19 @@ void main() {
     expect(find.byKey(const Key('room-screen')), findsOneWidget);
   });
 
+  testWidgets('có Đài vinh danh trên bản đồ, bấm thì sang Bảng vinh danh', (
+    tester,
+  ) async {
+    await pumpTown(tester);
+
+    expect(find.byKey(const Key('town-hall-of-fame')), findsOneWidget);
+    expect(find.text('Đài vinh danh'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('town-hall-of-fame')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('leaderboard-stub')), findsOneWidget);
+  });
+
   testWidgets('xong cả 5 chặng thì hiện đã xong đề ngày', (tester) async {
     await setStatuses(List.filled(5, StageStatus.done));
     await pumpTown(tester);
@@ -273,7 +292,7 @@ void main() {
     expect(find.byKey(const Key('town-character-name')), findsNothing);
   });
 
-  testWidgets('đã tạo nhân vật nữ thì hiện tên trên thanh chỉ số (640x320)', (
+  testWidgets('đã tạo nhân vật nữ thì hiện tên trên nhãn nhà (640x320)', (
     tester,
   ) async {
     await OnboardingService(db: db).completeOnboarding(
@@ -290,8 +309,9 @@ void main() {
     // Thị trấn toàn màn: không còn nhân vật cạnh bản đồ, chỉ tên
     // trên thanh chỉ số.
     expect(find.byKey(const Key('town-character')), findsNothing);
-    expect(find.byKey(const Key('town-character-name')), findsOneWidget);
-    expect(find.text('An'), findsOneWidget);
+    // Tên không còn ở chip chỉ số; nó nằm trên nhãn nhà hồng.
+    expect(find.byKey(const Key('town-character-name')), findsNothing);
+    expect(find.text('Nhà của An'), findsOneWidget);
   });
 
   testWidgets('đã tạo nhân vật nam thì hiện tên, không có ảnh cạnh bản đồ', (
@@ -308,6 +328,19 @@ void main() {
     await pumpTown(tester);
 
     expect(find.byKey(const Key('town-character')), findsNothing);
-    expect(find.text('Bình'), findsOneWidget);
+    expect(find.text('Nhà của Bình'), findsOneWidget);
+  });
+
+  testWidgets('chưa có tên thì nhãn nhà là "Nhà của bạn"', (tester) async {
+    await pumpTown(tester);
+    expect(find.text('Nhà của bạn'), findsOneWidget);
+  });
+
+  testWidgets('nút Vinh danh ở HUD mở Bảng vinh danh', (tester) async {
+    await pumpTown(tester);
+    expect(find.text('Vinh danh'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('town-leaderboard-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('leaderboard-stub')), findsOneWidget);
   });
 }

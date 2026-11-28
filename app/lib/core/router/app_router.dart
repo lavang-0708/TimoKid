@@ -11,6 +11,7 @@ import '../../features/character/character_view.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/parent_settings_screen.dart';
 import '../../features/building/building_screen.dart';
+import '../../features/leaderboard/leaderboard_screen.dart';
 import '../../features/math/math_screen.dart';
 import '../../features/onboarding/hatch_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -143,6 +144,10 @@ class AppRouter {
         GoRoute(
           path: ArenaLobbyScreen.route,
           builder: (context, state) => const ArenaLobbyScreen(),
+        ),
+        GoRoute(
+          path: LeaderboardScreen.route,
+          builder: (context, state) => const LeaderboardScreen(),
         ),
         GoRoute(
           path: ArenaExamScreen.route,

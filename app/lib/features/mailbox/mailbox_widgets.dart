@@ -30,8 +30,8 @@ class MailHudButton extends StatelessWidget {
       children: [
         GameRoundButton(
           icon: Icons.mail_rounded,
-          size: 26,
           color: const Color(0xFF4FA3E0),
+          label: 'Hộp thư',
           tooltip: 'Hộp thư',
           onPressed: onPressed,
         ),

@@ -221,7 +221,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('town-screen')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('town-room-button')));
+    await tester.tap(find.byKey(const Key('town-room-house-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('room-screen')), findsOneWidget);
   });
