@@ -36,7 +36,8 @@ language sql stable security definer set search_path = public as $$
              else '-infinity'::timestamptz end as since
   ),
   kids as (
-    select c.id, c.name, c.family_id = public.current_family_id() as is_me
+    select c.id, c.name,
+      coalesce(c.family_id = public.current_family_id(), false) as is_me
     from children c
     where c.deleted_at is null
   ),
