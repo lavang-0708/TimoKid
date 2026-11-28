@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/database/app_database.dart';
@@ -19,7 +20,9 @@ import 'features/sound/music_host.dart';
 import 'features/sound/music_service.dart';
 import 'features/sound/sound_service.dart';
 
-Future<void> main() async {
+/// [sessionStore] và [httpClient] chỉ để integration test bơm phiên đăng
+/// nhập giả (CI không gọi được Neon thật); chạy app thì để null.
+Future<void> main({SessionStore? sessionStore, http.Client? httpClient}) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Mở database và tạo hồ sơ bé mặc định (lớp 2) nếu đây là lần đầu
   // mở app. Làm trước khi chạy giao diện để màn Phòng đọc được
@@ -41,14 +44,13 @@ Future<void> main() async {
   final showOnboarding = !await OnboardingService(db: db).isCompleted();
   final showHatch =
       !showOnboarding && await EggService(db: db).isHatchPending(childId);
-  // Đăng nhập lần đầu (T3-03): hỏi một lần nếu chưa đăng nhập và chưa
-  // bấm "Dùng không cần tài khoản".
-  final store = SecureSessionStore();
+  // Đăng nhập bắt buộc: chưa có phiên đã lưu thì vào màn đăng nhập. Có phiên
+  // (kể cả đã hết hạn) thì vào app như cũ; phiên hết hạn chỉ nhắc đăng nhập
+  // lại trong Cài đặt, người chơi vẫn chơi offline.
+  final SessionStore store = sessionStore ?? SecureSessionStore();
   final signedIn =
       (await store.read(NeonClient.cookieKey))?.isNotEmpty ?? false;
-  final promptDone =
-      await db.settingsDao.getValue(key: loginPromptDoneKey) != null;
-  final showLogin = !signedIn && !promptDone;
+  final showLogin = !signedIn;
   // Có từ 2 bé thì chọn bé trước khi vào Phòng.
   final showPicker = await db.childrenDao.getAllChildren().then(
     (c) => c.length >= 2,
@@ -58,6 +60,8 @@ Future<void> main() async {
       overrides: [
         databaseProvider.overrideWithValue(db),
         sessionStoreProvider.overrideWithValue(store),
+        if (httpClient != null)
+          httpClientProvider.overrideWithValue(httpClient),
         // Âm thanh thật (T2-08); test widget dùng player rỗng mặc định.
         soundPlayerProvider.overrideWithValue(AudioPlayersSoundPlayer()),
         musicPlayerProvider.overrideWithValue(AudioPlayersMusicPlayer()),

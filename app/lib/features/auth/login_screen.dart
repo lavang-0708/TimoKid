@@ -1,25 +1,32 @@
-/// Màn đăng nhập cho bố/mẹ (T3-03): email + mật khẩu (đăng nhập, hoặc
-/// đăng ký tài khoản mới) và nút "Dùng không cần tài khoản" để app vẫn
-/// chạy đầy đủ không đồng bộ. Hiện một lần khi mở app lần đầu (và máy
-/// cài đè bản cũ); sau đó mở lại từ Cài đặt của bố/mẹ.
+/// Màn đăng nhập bắt buộc: không có phiên đăng nhập thì chưa vào app được
+/// (không có nút bỏ qua). Bên trái là biểu ngữ xanh có biểu tượng app, bên
+/// phải là form email + mật khẩu với hai tab "Đăng nhập" | "Đăng ký".
+/// Mở lần đầu hoặc sau khi đăng xuất thì đi tiếp sang [LoginScreen.next];
+/// mở từ Cài đặt (đăng nhập lại khi phiên hết hạn) thì quay lại màn trước.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/database/database_provider.dart';
 import '../../core/sync/neon_client.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.next});
 
   static const String route = '/login';
 
-  /// Màn đi tiếp sau khi đăng nhập hoặc bỏ qua (lần đầu mở app).
+  /// Màn đi tiếp sau khi đăng nhập thành công.
   /// Null = mở từ Cài đặt: quay lại màn trước.
   final String? next;
+
+  /// Xanh của biểu ngữ bên trái.
+  static const Color bannerBlue = Color(0xFF4FA3E0);
+  static const Color _track = Color(0xFFF1E4D0);
+  static const Color _fieldBorder = Color(0xFFE3D3BC);
+  static const Color _coralText = Color(0xFF3A1410);
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -87,11 +94,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _markPromptDone() => ref
-      .read(databaseProvider)
-      .settingsDao
-      .setValue(key: loginPromptDoneKey, value: 'true');
-
   void _leave() {
     final next = widget.next;
     if (next != null) {
@@ -117,7 +119,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(authProvider.notifier)
           .signIn(email, password, signUp: _signUp);
-      await _markPromptDone();
       if (mounted) _leave();
     } on NeonException catch (e) {
       if (mounted) {
@@ -129,80 +130,227 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _skip() async {
-    await _markPromptDone();
-    if (mounted) _leave();
+  void _setMode({required bool signUp}) {
+    if (_busy || _signUp == signUp) return;
+    setState(() {
+      _signUp = signUp;
+      _error = null;
+    });
   }
 
-  Widget _title() => Text(
-    _signUp ? 'Bố/mẹ tạo tài khoản' : 'Bố/mẹ đăng nhập',
-    key: const Key('login-title'),
-    textAlign: TextAlign.center,
-    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+  // ---------------------------------------------------------- biểu ngữ
+
+  Widget _banner() => ColoredBox(
+    key: const Key('login-banner'),
+    color: LoginScreen.bannerBlue,
+    child: LayoutBuilder(
+      builder: (context, c) {
+        // Màn thấp (360dp, 248dp): thu nhỏ biểu tượng cho vừa, không cuộn.
+        final icon = (c.maxHeight - 110).clamp(72.0, 200.0);
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(40 * icon / 200),
+                  child: Image.asset(
+                    'assets/images/ui/ui_app_icon.webp',
+                    key: const Key('login-app-icon'),
+                    width: icon,
+                    height: icon,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Luyện Toán TIMO mỗi ngày\ncùng thú cưng của bạn',
+                  key: Key('login-tagline'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
   );
 
-  Widget _why() => const Text(
-    'Để lưu tiến độ của bé và xem trên điện thoại của bố/mẹ.',
-    textAlign: TextAlign.center,
+  // ---------------------------------------------------------- form
+
+  Widget _tab(Key key, String label, bool selected, VoidCallback onTap) =>
+      Expanded(
+        child: GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: _busy ? null : onTap,
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? AppTheme.plum : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: selected ? Colors.white : AppTheme.plum,
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _tabs() => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: LoginScreen._track,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Row(
+      children: [
+        _tab(
+          const Key('login-tab-login'),
+          'Đăng nhập',
+          !_signUp,
+          () => _setMode(signUp: false),
+        ),
+        _tab(
+          const Key('login-tab-signup'),
+          'Đăng ký',
+          _signUp,
+          () => _setMode(signUp: true),
+        ),
+      ],
+    ),
   );
 
-  Widget _skipButton() => OutlinedButton(
-    key: const Key('login-skip'),
-    onPressed: _busy ? null : _skip,
-    child: const Text('Dùng không cần tài khoản'),
-  );
+  Widget _field({
+    required Key key,
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    bool obscure = false,
+    TextInputType? keyboardType,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: LoginScreen._fieldBorder, width: 2),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.plum,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextField(
+          key: key,
+          controller: controller,
+          obscureText: obscure,
+          keyboardType: keyboardType,
+          autocorrect: false,
+          onSubmitted: onSubmitted,
+          decoration: InputDecoration(
+            hintText: hint,
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: border,
+            enabledBorder: border,
+            focusedBorder: border.copyWith(
+              borderSide: const BorderSide(color: AppTheme.plum, width: 2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _form() => Column(
     mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TextField(
+      _tabs(),
+      const SizedBox(height: 12),
+      _field(
         key: const Key('login-email'),
+        label: 'Email',
+        hint: 'ten@gmail.com',
         controller: _email,
         keyboardType: TextInputType.emailAddress,
-        autocorrect: false,
-        decoration: const InputDecoration(labelText: 'Email', isDense: true),
       ),
-      const SizedBox(height: 6),
-      TextField(
+      const SizedBox(height: 8),
+      _field(
         key: const Key('login-password'),
+        label: 'Mật khẩu',
+        hint: 'Ít nhất $minPassword ký tự',
         controller: _password,
-        obscureText: true,
+        obscure: true,
         onSubmitted: (_) => _signUp ? null : _submit(),
-        decoration: InputDecoration(
-          labelText: _signUp
-              ? 'Mật khẩu (ít nhất $minPassword ký tự)'
-              : 'Mật khẩu',
-          isDense: true,
-        ),
       ),
       if (_signUp) ...[
-        const SizedBox(height: 6),
-        TextField(
+        const SizedBox(height: 8),
+        _field(
           key: const Key('login-confirm'),
+          label: 'Nhập lại mật khẩu',
+          hint: 'Nhập lại mật khẩu',
           controller: _confirm,
-          obscureText: true,
+          obscure: true,
           onSubmitted: (_) => _submit(),
-          decoration: const InputDecoration(
-            labelText: 'Nhập lại mật khẩu',
-            isDense: true,
-          ),
         ),
       ],
       if (_error != null)
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: 8),
           child: Text(
             _error!,
             key: const Key('login-error'),
-            style: const TextStyle(color: Color(0xFFC62828)),
+            style: const TextStyle(
+              color: Color(0xFFC62828),
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-      const SizedBox(height: 8),
-      ElevatedButton(
-        key: const Key('login-submit'),
-        onPressed: _busy ? null : _submit,
-        child: Text(
-          _busy ? 'Đang xử lý...' : (_signUp ? 'Tạo tài khoản' : 'Đăng nhập'),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 48,
+        child: ElevatedButton(
+          key: const Key('login-submit'),
+          onPressed: _busy ? null : _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.coral,
+            foregroundColor: LoginScreen._coralText,
+            disabledBackgroundColor: AppTheme.coral.withValues(alpha: 0.5),
+            disabledForegroundColor: LoginScreen._coralText,
+            minimumSize: const Size.fromHeight(48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+          ),
+          child: Text(
+            _busy ? 'Đang xử lý...' : (_signUp ? 'Tạo tài khoản' : 'Đăng nhập'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
         ),
       ),
       if (!_signUp)
@@ -211,18 +359,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onPressed: _busy ? null : _forgot,
           child: const Text('Quên mật khẩu?'),
         ),
-      TextButton(
-        key: const Key('login-toggle-signup'),
-        onPressed: _busy
-            ? null
-            : () => setState(() {
-                _signUp = !_signUp;
-                _error = null;
-              }),
-        child: Text(
-          _signUp ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký',
-        ),
-      ),
     ],
   );
 
@@ -230,56 +366,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('login-screen'),
+      backgroundColor: AppTheme.cream,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Màn ngang (app luôn ngang): hai cột, nút "Dùng không cần
-            // tài khoản" luôn thấy ngay, không phải cuộn.
             final wide = constraints.maxWidth >= 560;
-            final Widget body = wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _title(),
-                            const SizedBox(height: 10),
-                            _skipButton(),
-                            const SizedBox(height: 10),
-                            _why(),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(child: _form()),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _title(),
-                      const SizedBox(height: 4),
-                      _why(),
-                      const SizedBox(height: 8),
-                      _form(),
-                      _skipButton(),
-                    ],
-                  );
-            return SingleChildScrollView(
+            final panel = SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: wide ? 640 : 420),
+                    constraints: const BoxConstraints(maxWidth: 420),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: body,
+                      child: _form(),
                     ),
                   ),
                 ),
               ),
+            );
+            if (!wide) return panel;
+            return Row(
+              children: [
+                Expanded(flex: 2, child: _banner()),
+                Expanded(flex: 3, child: panel),
+              ],
             );
           },
         ),
@@ -289,8 +400,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 /// Hộp "Quên mật khẩu?": nhập email, app xin Neon Auth gửi email đặt lại
-/// mật khẩu; bố/mẹ bấm liên kết trong email để đặt mật khẩu mới trên trang
-/// web của TimoKid (trình duyệt), rồi quay lại app đăng nhập.
+/// mật khẩu; người dùng bấm liên kết trong email để đặt mật khẩu mới trên
+/// trang web của TimoKid (trình duyệt), rồi quay lại app đăng nhập.
 class ForgotPasswordDialog extends ConsumerStatefulWidget {
   const ForgotPasswordDialog({super.key, this.initialEmail = ''});
 

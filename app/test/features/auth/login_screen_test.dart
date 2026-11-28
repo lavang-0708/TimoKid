@@ -1,5 +1,5 @@
-/// Màn đăng nhập của bố/mẹ (T3-03): đăng nhập thành công, sai mật khẩu,
-/// bỏ qua ("Dùng không cần tài khoản"), đăng ký, và không tràn ở màn nhỏ.
+/// Màn đăng nhập bắt buộc (T3-03): đăng nhập thành công, sai mật khẩu,
+/// không có nút bỏ qua, chuyển tab đăng nhập/đăng ký, và không tràn ở màn nhỏ.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -40,10 +40,6 @@ void main() {
     tester,
   ) async {
     final c = await h.pump(tester, router(), size: const Size(608, 248));
-    // Nút bỏ qua thấy ngay, không cần cuộn, ở cả màn nhỏ nhất.
-    expect(find.byKey(const Key('login-skip')), findsOneWidget);
-    final skip = tester.getRect(find.byKey(const Key('login-skip')));
-    expect(skip.bottom, lessThanOrEqualTo(248));
     await fill(tester, 'bo@example.com', 'matkhau123');
     await tester.ensureVisible(find.byKey(const Key('login-submit')));
     await tester.tap(find.byKey(const Key('login-submit')));
@@ -57,7 +53,6 @@ void main() {
     expect(h.store.data['auth_email'], 'bo@example.com');
     expect(h.neon.log.where((l) => l.table == 'rpc/ensure_family'), isNotEmpty);
     expect(c.read(authProvider).signedIn, isTrue);
-    expect(await h.db.settingsDao.getValue(key: loginPromptDoneKey), 'true');
     // Đồng bộ ngay sau đăng nhập: bé đã được gửi lên.
     expect(h.neon.table('children'), hasLength(1));
     // Không có token/mật khẩu trong kho ngoài cookie phiên và email.
@@ -78,7 +73,6 @@ void main() {
     expect(find.byKey(const Key('login-screen')), findsOneWidget);
     expect(h.store.data, isEmpty);
     expect(c.read(authProvider).signedIn, isFalse);
-    expect(await h.db.settingsDao.getValue(key: loginPromptDoneKey), isNull);
   });
 
   testWidgets('mất mạng khi đăng nhập: báo lỗi mạng, app không sập', (
@@ -94,25 +88,43 @@ void main() {
     expect(find.byKey(const Key('login-screen')), findsOneWidget);
   });
 
-  testWidgets(
-    '"Dùng không cần tài khoản": đi tiếp, không gọi mạng, nhớ đã hỏi',
-    (tester) async {
-      await h.pump(tester, router());
-      await tester.ensureVisible(find.byKey(const Key('login-skip')));
-      await tester.tap(find.byKey(const Key('login-skip')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('stub/next')), findsOneWidget);
-      expect(h.neon.log, isEmpty);
-      expect(h.store.data, isEmpty);
-      expect(await h.db.settingsDao.getValue(key: loginPromptDoneKey), 'true');
-    },
-  );
+  testWidgets('không có nút bỏ qua, không còn lời "bố/mẹ"', (tester) async {
+    await h.pump(tester, router());
+    expect(find.byKey(const Key('login-skip')), findsNothing);
+    expect(find.textContaining('Dùng không cần tài khoản'), findsNothing);
+    expect(find.textContaining('Bố/mẹ'), findsNothing);
+    expect(find.textContaining('bố/mẹ'), findsNothing);
+    expect(find.byKey(const Key('login-title')), findsNothing);
+    // Biểu ngữ trái: nền xanh, biểu tượng app và câu giới thiệu.
+    expect(find.byKey(const Key('login-app-icon')), findsOneWidget);
+    expect(find.byKey(const Key('login-tagline')), findsOneWidget);
+    final banner = tester.getRect(find.byKey(const Key('login-banner')));
+    expect(banner.width, closeTo(800 * 0.4, 1));
+  });
+
+  testWidgets('chuyển tab: Đăng ký hiện ô nhập lại mật khẩu, Đăng nhập ẩn', (
+    tester,
+  ) async {
+    await h.pump(tester, router());
+    expect(find.byKey(const Key('login-confirm')), findsNothing);
+    expect(find.byKey(const Key('login-forgot')), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsNWidgets(2)); // tab + nút
+    await tester.tap(find.byKey(const Key('login-tab-signup')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-confirm')), findsOneWidget);
+    expect(find.text('Nhập lại mật khẩu'), findsWidgets);
+    expect(find.text('Tạo tài khoản'), findsOneWidget);
+    expect(find.byKey(const Key('login-forgot')), findsNothing);
+    await tester.tap(find.byKey(const Key('login-tab-login')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-confirm')), findsNothing);
+    expect(find.byKey(const Key('login-forgot')), findsOneWidget);
+  });
 
   testWidgets('chuyển sang đăng ký rồi tạo tài khoản', (tester) async {
     await h.pump(tester, router());
-    await tester.tap(find.byKey(const Key('login-toggle-signup')));
+    await tester.tap(find.byKey(const Key('login-tab-signup')));
     await tester.pumpAndSettle();
-    expect(find.text('Bố/mẹ tạo tài khoản'), findsOneWidget);
     await fill(tester, 'moi@example.com', 'matkhau123');
     await tester.enterText(
       find.byKey(const Key('login-confirm')),
@@ -132,7 +144,7 @@ void main() {
 
   group('đăng ký', () {
     Future<void> toSignUp(WidgetTester tester) async {
-      await tester.tap(find.byKey(const Key('login-toggle-signup')));
+      await tester.tap(find.byKey(const Key('login-tab-signup')));
       await tester.pumpAndSettle();
     }
 
@@ -300,7 +312,18 @@ void main() {
 /// Router thật của app: màn đầu theo trạng thái (T3-03).
 void routerFirstScreenTests() {
   group('AppRouter màn đầu', () {
-    testWidgets('lần đầu: đăng nhập → (bỏ qua) → chọn bé khi có từ 2 bé', (
+    testWidgets('chưa có phiên: vào thẳng màn đăng nhập, không có nút bỏ qua', (
+      tester,
+    ) async {
+      final h = SyncHarness();
+      await h.db.ensureSeeded();
+      await h.pump(tester, AppRouter.create(showLogin: true));
+      expect(find.byKey(const Key('login-screen')), findsOneWidget);
+      expect(find.byKey(const Key('room-screen')), findsNothing);
+      expect(find.byKey(const Key('login-skip')), findsNothing);
+    });
+
+    testWidgets('chưa có phiên: đăng nhập xong → chọn bé khi có từ 2 bé', (
       tester,
     ) async {
       final h = SyncHarness();
@@ -309,10 +332,37 @@ void routerFirstScreenTests() {
       final router = AppRouter.create(showLogin: true, showProfilePicker: true);
       await h.pump(tester, router);
       expect(find.byKey(const Key('login-screen')), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('login-skip')));
-      await tester.tap(find.byKey(const Key('login-skip')));
+      await tester.enterText(
+        find.byKey(const Key('login-email')),
+        'bo@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('login-password')),
+        'matkhau123',
+      );
+      await tester.tap(find.byKey(const Key('login-submit')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('profile-picker-screen')), findsOneWidget);
+    });
+
+    testWidgets('chưa có phiên, chưa tạo nhân vật: đăng nhập xong → mở đầu', (
+      tester,
+    ) async {
+      final h = SyncHarness();
+      await h.db.ensureSeeded();
+      final router = AppRouter.create(showLogin: true, showOnboarding: true);
+      await h.pump(tester, router);
+      await tester.enterText(
+        find.byKey(const Key('login-email')),
+        'bo@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('login-password')),
+        'matkhau123',
+      );
+      await tester.tap(find.byKey(const Key('login-submit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('onboarding-screen')), findsOneWidget);
     });
 
     testWidgets('không cần đăng nhập, một bé: vào thẳng Phòng', (tester) async {

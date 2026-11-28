@@ -47,7 +47,7 @@ class ParentSettingsScreen extends ConsumerWidget {
             title: Text(
               auth.signedIn
                   ? 'Đã đăng nhập: ${auth.email ?? ''}'
-                  : 'Chưa đăng nhập (dùng không cần tài khoản)',
+                  : 'Chưa đăng nhập',
             ),
             subtitle: Text(
               auth.signedIn
@@ -102,9 +102,8 @@ class ParentSettingsScreen extends ConsumerWidget {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Đăng xuất?'),
                     content: const Text(
-                      'Dữ liệu và tiến độ của người chơi vẫn còn nguyên trên máy này, '
-                      'vẫn chơi bình thường. App chỉ ngừng đồng bộ lên '
-                      'tài khoản cho tới khi bố/mẹ đăng nhập lại.',
+                      'Dữ liệu và tiến độ vẫn còn nguyên trên máy này. '
+                      'Bạn cần đăng nhập lại để tiếp tục chơi và đồng bộ.',
                     ),
                     actions: [
                       TextButton(
@@ -119,16 +118,13 @@ class ParentSettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 );
-                if (ok == true) await ref.read(authProvider.notifier).signOut();
+                if (ok != true) return;
+                await ref.read(authProvider.notifier).signOut();
+                // Đăng nhập bắt buộc: đăng xuất xong về màn đăng nhập.
+                if (context.mounted) context.go('${LoginScreen.route}?out=1');
               },
             ),
-          ] else
-            ListTile(
-              key: const Key('parent-login'),
-              leading: const Icon(Icons.login_rounded),
-              title: const Text('Đăng nhập'),
-              onTap: () => context.push(LoginScreen.route),
-            ),
+          ],
           const Divider(),
           ListTile(
             key: const Key('parent-switch-child'),
