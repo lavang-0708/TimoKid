@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sound/sound_service.dart';
-import '../sound/sound_settings.dart';
+import '../settings/settings_dialog.dart';
 import '../../core/sync/sync_status_icon.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/database/models.dart';
@@ -343,7 +343,7 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                           },
                         ),
                         const SizedBox(height: 4),
-                        const SoundHudButton(key: Key('sound-settings-button')),
+                        const SettingsHudButton(key: Key('settings-button')),
                       ],
                     ),
                   ],

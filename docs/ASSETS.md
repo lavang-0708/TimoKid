@@ -821,7 +821,7 @@ là tổng hợp (xem `app/assets/sounds/README.md`).
   ở âm lượng 0,35 nên nhỏ hơn hiệu ứng.
 - Cài đặt: `sound_enabled` (hiệu ứng) và `music_enabled` (nhạc nền) trong
   `settings`, cấp máy, không đồng bộ (`isLocalOnlySettingKey`); nút loa
-  `sound-settings-button` ở HUD Phòng/Thị trấn mở bảng `toggle-sfx` /
-  `toggle-music`, không cần cổng phụ huynh.
+  nút bánh răng `settings-button` ở HUD Phòng/Thị trấn mở hộp Cài đặt (thẻ tài khoản + công tắc `toggle-sfx` /
+  `toggle-music`), không cần cổng phụ huynh.
 - Integration test đặt `AudioGate.enabled = false` (`lib/features/sound/
   audio_gate.dart`) nên hiệu ứng và nhạc không phát trên máy ảo CI.

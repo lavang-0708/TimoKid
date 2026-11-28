@@ -53,7 +53,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sound/sound_service.dart';
-import '../sound/sound_settings.dart';
+import '../settings/settings_dialog.dart';
 import '../../core/animation/animation_gate.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/database/tables.dart';
@@ -1775,7 +1775,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                         onPressed: _toggleArranging,
                       ),
                       const SizedBox(height: 2),
-                      const SoundHudButton(key: Key('sound-settings-button')),
+                      const SettingsHudButton(key: Key('settings-button')),
                     ],
                   ),
                 ),
