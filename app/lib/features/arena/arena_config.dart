@@ -9,6 +9,8 @@
 /// vòng loại ([arenaFinalUnlockMedal]).
 library;
 
+import 'dart:ui';
+
 import '../../core/database/tables.dart';
 
 /// Cờ nghệ thuật: false thì dùng nền vẽ bằng code, icon Material cho

@@ -109,7 +109,15 @@ const List<TownArea> townAreas = [
     asset: 'assets/images/area_logic.svg',
     color: 0xFFC9B8F0,
     // Lô Lâu đài xanh đá (tường thành + chóp tháp).
-    lot: [Offset(148, 172), Offset(300, 60), Offset(330, 10), Offset(560, 10), Offset(640, 110), Offset(662, 152), Offset(375, 300)],
+    lot: [
+      Offset(148, 172),
+      Offset(300, 60),
+      Offset(330, 10),
+      Offset(560, 10),
+      Offset(640, 110),
+      Offset(662, 152),
+      Offset(375, 300),
+    ],
   ),
   TownArea(
     strand: Strand.arith,
@@ -117,7 +125,14 @@ const List<TownArea> townAreas = [
     asset: 'assets/images/area_arith.svg',
     color: 0xFFFFD9C0,
     // Lô Tiệm bánh vàng (cả vườn cây bên trái tiệm).
-    lot: [Offset(85, 430), Offset(320, 330), Offset(360, 305), Offset(600, 310), Offset(695, 480), Offset(470, 618)],
+    lot: [
+      Offset(85, 430),
+      Offset(320, 330),
+      Offset(360, 305),
+      Offset(600, 310),
+      Offset(695, 480),
+      Offset(470, 618),
+    ],
   ),
   TownArea(
     strand: Strand.number,
@@ -127,7 +142,16 @@ const List<TownArea> townAreas = [
     // Lô Tháp vàng có đồng hồ (cả sân chơi trong rào). V2 map
     // tạm sang cửa hàng thú cưng (CHƯA CHẮC); v3b có tháp thật
     // nên map trực tiếp — xem chú thích đầu file.
-    lot: [Offset(575, 305), Offset(700, 225), Offset(715, 10), Offset(815, 10), Offset(830, 165), Offset(880, 155), Offset(1055, 245), Offset(745, 398)],
+    lot: [
+      Offset(575, 305),
+      Offset(700, 225),
+      Offset(715, 10),
+      Offset(815, 10),
+      Offset(830, 165),
+      Offset(880, 155),
+      Offset(1055, 245),
+      Offset(745, 398),
+    ],
   ),
   TownArea(
     strand: Strand.geo,
@@ -135,7 +159,13 @@ const List<TownArea> townAreas = [
     asset: 'assets/images/area_geo.svg',
     color: 0xFFBFE8CF,
     // Lô Vườn: bồn cây + đồ chơi khối lập phương/kim tự tháp/cầu.
-    lot: [Offset(513, 663), Offset(740, 560), Offset(800, 540), Offset(1000, 648), Offset(770, 785)],
+    lot: [
+      Offset(513, 663),
+      Offset(740, 560),
+      Offset(800, 540),
+      Offset(1000, 648),
+      Offset(770, 785),
+    ],
   ),
   TownArea(
     strand: Strand.comb,
@@ -146,7 +176,14 @@ const List<TownArea> townAreas = [
     // vùng bấm (sửa 29/11 theo góp ý chủ dự án).
     // V2 map tạm sang tiệm quần áo (CHƯA CHẮC); v3b có hội chợ
     // thật nên map trực tiếp — xem chú thích đầu file.
-    lot: [Offset(870, 92), Offset(1000, 20), Offset(1050, 0), Offset(1240, 0), Offset(1385, 115), Offset(1155, 215)],
+    lot: [
+      Offset(870, 92),
+      Offset(1000, 20),
+      Offset(1050, 0),
+      Offset(1240, 0),
+      Offset(1385, 115),
+      Offset(1155, 215),
+    ],
   ),
 ];
 
