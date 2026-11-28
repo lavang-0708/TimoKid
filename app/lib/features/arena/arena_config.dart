@@ -218,6 +218,16 @@ const double arenaTownTop = 536;
 const double arenaTownWidth = 374;
 const double arenaTownHeight = 234;
 
+/// Vùng bấm Đấu trường: đa giác ôm lô đất có ao ở góc dưới phải (px
+/// khung 1600x900), không lấn ra mặt đường bên trái lô.
+const List<Offset> arenaTownLot = [
+  Offset(1187, 650),
+  Offset(1450, 500),
+  Offset(1600, 450),
+  Offset(1600, 840),
+  Offset(1500, 840),
+];
+
 /// Điểm đặt biển "Đấu trường" (tâm đáy biển, khung 1600x900).
 const double arenaTownSignX = 1437;
 const double arenaTownSignY = 668;

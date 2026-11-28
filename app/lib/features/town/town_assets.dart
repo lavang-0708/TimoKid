@@ -42,7 +42,7 @@ class TownArea {
     required this.name,
     required this.asset,
     required this.color,
-    required this.building,
+    required this.lot,
   });
 
   /// Mảng của khu (cũng là mảng của chặng cùng vị trí trong đề ngày).
@@ -59,79 +59,111 @@ class TownArea {
   /// trên bản đồ.
   final int color;
 
-  /// Hình chữ nhật công trình trên nền thị trấn v3b, tọa độ tỉ lệ
-  /// 0..1 so với khung nền 1600x900 (left, top, width, height).
-  final Rect building;
+  /// Đa giác vùng bấm: ôm đúng ô đất của công trình (kể cả phần mái,
+  /// chóp nhô lên trên ô đất), KHÔNG lấn ra mặt đường hay ô đất bên
+  /// cạnh. Tọa độ px trên khung nền 1600x900, theo chiều kim đồng hồ.
+  final List<Offset> lot;
+
+  /// Hình chữ nhật bao [lot], tọa độ tỉ lệ 0..1 so với khung nền
+  /// 1600x900 (left, top, width, height).
+  Rect get building => lotBounds(lot);
+}
+
+/// Hình chữ nhật bao đa giác [lot] (px khung 1600x900), đổi về tỉ lệ
+/// 0..1 của khung.
+Rect lotBounds(List<Offset> lot) {
+  var l = double.infinity, t = double.infinity;
+  var r = -double.infinity, b = -double.infinity;
+  for (final p in lot) {
+    if (p.dx < l) l = p.dx;
+    if (p.dy < t) t = p.dy;
+    if (p.dx > r) r = p.dx;
+    if (p.dy > b) b = p.dy;
+  }
+  return Rect.fromLTRB(l / 1600, t / 900, r / 1600, b / 900);
+}
+
+/// Điểm [p] (px khung 1600x900) có nằm trong đa giác [lot] không
+/// (thuật toán tia, biên tính là trong).
+bool lotContains(List<Offset> lot, Offset p) {
+  var inside = false;
+  for (var i = 0, j = lot.length - 1; i < lot.length; j = i++) {
+    final a = lot[i], c = lot[j];
+    if ((a.dy > p.dy) != (c.dy > p.dy) &&
+        p.dx < (c.dx - a.dx) * (p.dy - a.dy) / (c.dy - a.dy) + a.dx) {
+      inside = !inside;
+    }
+  }
+  return inside;
 }
 
 /// 5 khu theo đúng thứ tự chặng của đề ngày.
 ///
-/// Vùng bấm đo từ nền v3b thật (`docs/C_IMAGES.md`, khung 1600x900;
-/// xem `docs/ASSETS.md` mục "Thị trấn v3b" về lý do cắt từng rect):
-/// - Lâu đài giữ nguyên; Tiệm bánh giữ nguyên.
-/// - Tháp Con số cắt trái 520→620 (khỏi che nhãn Lâu đài) và kéo
-///   lên y=5 để bao cả thân tháp + đồng hồ + chóp.
-/// - Vườn Hình học cắt trên 520→565 (khỏi che nhãn Tiệm bánh).
-/// - Hội chợ Tổ hợp cắt trái 1020→1080 (khỏi che nhãn Tháp Con số).
-/// - Nhà của bé cắt trên 525→565 và phải 490→480 (khỏi che nhãn
-///   Tiệm bánh và Vườn Hình học).
+/// Vùng bấm mỗi khu là đa giác [TownArea.lot] ôm đúng ô đất đang hiển
+/// thị trên nền v3b (đo 29/11 trên `town_v3.webp` 1600x900): bấm ra mặt
+/// đường hay ô đất bên cạnh thì không vào khu nào.
 const List<TownArea> townAreas = [
   TownArea(
     strand: Strand.logic,
     name: 'Lâu đài Lôgic',
     asset: 'assets/images/area_logic.svg',
     color: 0xFFC9B8F0,
-    // Lâu đài xanh đá, có cờ (x 165–615, y 0–290).
-    building: Rect.fromLTWH(165 / 1600, 0 / 900, 450 / 1600, 290 / 900),
+    // Lô Lâu đài xanh đá (tường thành + chóp tháp).
+    lot: [Offset(148, 172), Offset(300, 60), Offset(330, 10), Offset(560, 10), Offset(640, 110), Offset(662, 152), Offset(375, 300)],
   ),
   TownArea(
     strand: Strand.arith,
     name: 'Tiệm bánh Số học',
     asset: 'assets/images/area_arith.svg',
     color: 0xFFFFD9C0,
-    // Tiệm bánh vàng, biển bánh sừng bò (x 290–640, y 305–560).
-    building: Rect.fromLTWH(290 / 1600, 305 / 900, 350 / 1600, 255 / 900),
+    // Lô Tiệm bánh vàng (cả vườn cây bên trái tiệm).
+    lot: [Offset(85, 430), Offset(320, 330), Offset(360, 305), Offset(600, 310), Offset(695, 480), Offset(470, 618)],
   ),
   TownArea(
     strand: Strand.number,
     name: 'Tháp Con số',
     asset: 'assets/images/area_number.svg',
     color: 0xFFBFE0F5,
-    // Tháp vàng, đồng hồ mặt số (x 620–1080, y 5–390). V2 map
+    // Lô Tháp vàng có đồng hồ (cả sân chơi trong rào). V2 map
     // tạm sang cửa hàng thú cưng (CHƯA CHẮC); v3b có tháp thật
     // nên map trực tiếp — xem chú thích đầu file.
-    building: Rect.fromLTWH(620 / 1600, 5 / 900, 460 / 1600, 385 / 900),
+    lot: [Offset(575, 305), Offset(700, 225), Offset(715, 10), Offset(815, 10), Offset(830, 165), Offset(880, 155), Offset(1055, 245), Offset(745, 398)],
   ),
   TownArea(
     strand: Strand.geo,
     name: 'Vườn Hình học',
     asset: 'assets/images/area_geo.svg',
     color: 0xFFBFE8CF,
-    // Vườn: bồn cây + đồ chơi khối lập phương/kim tự tháp/cầu
-    // (x 480–925, y 565–745).
-    building: Rect.fromLTWH(480 / 1600, 565 / 900, 445 / 1600, 180 / 900),
+    // Lô Vườn: bồn cây + đồ chơi khối lập phương/kim tự tháp/cầu.
+    lot: [Offset(513, 663), Offset(740, 560), Offset(800, 540), Offset(1000, 648), Offset(770, 785)],
   ),
   TownArea(
     strand: Strand.comb,
     name: 'Hội chợ Tổ hợp',
     asset: 'assets/images/area_comb.svg',
     color: 0xFFFFD166,
-    // Hội chợ: lều sọc + vòng quay ngựa gỗ (x 1080–1560, y 5–380).
+    // CHỈ lô lều sọc. Lô vòng quay ngựa gỗ bên kia đường KHÔNG thuộc
+    // vùng bấm (sửa 29/11 theo góp ý chủ dự án).
     // V2 map tạm sang tiệm quần áo (CHƯA CHẮC); v3b có hội chợ
     // thật nên map trực tiếp — xem chú thích đầu file.
-    building: Rect.fromLTWH(1080 / 1600, 5 / 900, 480 / 1600, 375 / 900),
+    lot: [Offset(870, 92), Offset(1000, 20), Offset(1050, 0), Offset(1240, 0), Offset(1385, 115), Offset(1155, 215)],
   ),
 ];
 
 /// Nhà hồng của bé trên nền thị trấn v3b (góc trái dưới, có hàng rào
 /// trắng): bấm vào thì về Phòng. Tọa độ tỉ lệ 0..1 so với khung nền
-/// 1600x900 (x 35–480, y 565–855).
-const Rect roomBuildingRect = Rect.fromLTWH(
-  35 / 1600,
-  565 / 900,
-  445 / 1600,
-  290 / 900,
-);
+/// 1600x900, đa giác ôm lô nhà hồng (không lấn ra đường).
+const List<Offset> roomBuildingLot = [
+  Offset(0, 640),
+  Offset(200, 560),
+  Offset(350, 640),
+  Offset(610, 830),
+  Offset(560, 900),
+  Offset(0, 900),
+];
+
+/// Hình chữ nhật bao [roomBuildingLot], tỉ lệ 0..1 khung 1600x900.
+final Rect roomBuildingRect = lotBounds(roomBuildingLot);
 
 /// Đường dẫn asset PNG nền thị trấn v3b (C, 1600x900, đường + vỉa hè
 /// TRỐNG — không vẽ sẵn xe/người; app vẽ lớp động chạy theo đường).
