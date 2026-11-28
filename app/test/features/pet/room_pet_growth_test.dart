@@ -164,7 +164,9 @@ void main() {
   });
 
   group('chọn pet', () {
-    testWidgets('chỉ có một pet thì không có nút "Pet của bạn"', (tester) async {
+    testWidgets('chỉ có một pet thì không có nút "Pet của bạn"', (
+      tester,
+    ) async {
       await pumpRoom(tester);
       expect(find.byKey(const Key('room-pets-button')), findsNothing);
       expect(find.byKey(const Key('room-new-egg-button')), findsNothing);
