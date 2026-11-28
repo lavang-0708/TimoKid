@@ -249,9 +249,9 @@ class _QaMenuScreenState extends ConsumerState<QaMenuScreen> {
         key: const Key('qa-clear-confirm-dialog'),
         title: const Text('Xóa hết dữ liệu?'),
         content: const Text(
-          'Xóa toàn bộ dữ liệu của bé: lượt trả lời, bậc từng mảng, '
+          'Xóa toàn bộ dữ liệu của người chơi: lượt trả lời, bậc từng mảng, '
           'sổ ôn tập, đề ngày, xu và kim cương. App về trạng thái mới '
-          'cài (bé mặc định, bậc 1). Không khôi phục được.',
+          'cài (người chơi mặc định, bậc 1). Không khôi phục được.',
         ),
         actions: [
           TextButton(

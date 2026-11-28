@@ -378,8 +378,8 @@ Question _flag(Timo4Generator g, int level, Random r) {
   final colorsEn = ['red', 'yellow', 'blue', 'purple'].take(k).join(', ');
   final ans = allDiff ? k * (k - 1) * (k - 2) : k * (k - 1) * (k - 1);
   final qVi = allDiff
-      ? 'Bé tô một lá cờ có 3 sọc ngang bằng các màu: $colorsVi. Mỗi sọc một màu và 3 sọc phải khác màu nhau. Hỏi bé tô được bao nhiêu lá cờ khác nhau?'
-      : 'Bé tô một lá cờ có 3 sọc ngang bằng các màu: $colorsVi. Mỗi sọc một màu, hai sọc nằm cạnh nhau phải khác màu (sọc trên cùng và dưới cùng được tô cùng màu). Hỏi bé tô được bao nhiêu lá cờ khác nhau?';
+      ? 'Bạn tô một lá cờ có 3 sọc ngang bằng các màu: $colorsVi. Mỗi sọc một màu và 3 sọc phải khác màu nhau. Hỏi bạn tô được bao nhiêu lá cờ khác nhau?'
+      : 'Bạn tô một lá cờ có 3 sọc ngang bằng các màu: $colorsVi. Mỗi sọc một màu, hai sọc nằm cạnh nhau phải khác màu (sọc trên cùng và dưới cùng được tô cùng màu). Hỏi bạn tô được bao nhiêu lá cờ khác nhau?';
   final qEn = allDiff
       ? 'A flag has 3 horizontal stripes coloured with: $colorsEn. Each stripe is one colour and all 3 stripes must be different. How many different flags can be made?'
       : 'A flag has 3 horizontal stripes coloured with: $colorsEn. Each stripe is one colour and neighbouring stripes must differ (top and bottom may match). How many different flags can be made?';

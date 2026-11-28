@@ -64,7 +64,7 @@ class ParentSettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.lock_reset_rounded),
               title: const Text('Đăng nhập lại'),
               subtitle: const Text(
-                'Phiên đã hết hạn nên chưa đồng bộ được. Bé vẫn chơi bình '
+                'Phiên đã hết hạn nên chưa đồng bộ được. Người chơi vẫn chơi bình '
                 'thường, dữ liệu được giữ trên máy.',
               ),
               onTap: () => context.push(LoginScreen.route),
@@ -102,8 +102,8 @@ class ParentSettingsScreen extends ConsumerWidget {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Đăng xuất?'),
                     content: const Text(
-                      'Dữ liệu và tiến độ của bé vẫn còn nguyên trên máy này, '
-                      'bé vẫn chơi bình thường. App chỉ ngừng đồng bộ lên '
+                      'Dữ liệu và tiến độ của người chơi vẫn còn nguyên trên máy này, '
+                      'vẫn chơi bình thường. App chỉ ngừng đồng bộ lên '
                       'tài khoản cho tới khi bố/mẹ đăng nhập lại.',
                     ),
                     actions: [
@@ -133,13 +133,13 @@ class ParentSettingsScreen extends ConsumerWidget {
           ListTile(
             key: const Key('parent-switch-child'),
             leading: const Icon(Icons.switch_account_rounded),
-            title: const Text('Đổi bé'),
+            title: const Text('Đổi người chơi'),
             onTap: () => context.go(ProfilePickerScreen.route),
           ),
           ListTile(
             key: const Key('parent-add-child'),
             leading: const Icon(Icons.person_add_alt_1_rounded),
-            title: const Text('Thêm bé'),
+            title: const Text('Thêm người chơi'),
             onTap: () async {
               await ProfileService(db: ref.read(databaseProvider)).addChild();
               if (context.mounted) context.go(OnboardingScreen.route);

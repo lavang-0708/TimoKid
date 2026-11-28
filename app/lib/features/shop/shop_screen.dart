@@ -229,8 +229,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 item.usesGems
                     ? 'Chưa đủ kim cương rồi, cố gắng thêm nhé!'
                     : 'Chưa đủ xu rồi, làm thêm bài nhé!',
-              BuyResult.comingSoon => 'Pet này sắp có, bé đợi nhé!',
-              _ => 'Bé đã có món này rồi!',
+              BuyResult.comingSoon => 'Pet này sắp có, bạn đợi nhé!',
+              _ => 'Bạn đã có món này rồi!',
             }),
           ),
         );
@@ -238,7 +238,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa mua được, bé thử lại nhé')),
+        const SnackBar(content: Text('Chưa mua được, bạn thử lại nhé')),
       );
     } finally {
       if (mounted) setState(() => _buying = false);
@@ -412,7 +412,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     ),
                   ),
                   Text(
-                    'Đồ trang trí cho Phòng đang được vẽ, bé đợi nhé.',
+                    'Đồ trang trí cho Phòng đang được vẽ, bạn đợi nhé.',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

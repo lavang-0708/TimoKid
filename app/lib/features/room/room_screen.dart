@@ -438,7 +438,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         seconds: result.removedOldest > 0 ? 3 : 2,
       );
     } catch (_) {
-      if (mounted) _showBubble('Chưa chụp được, bé thử lại nhé', seconds: 2);
+      if (mounted) _showBubble('Chưa chụp được, bạn thử lại nhé', seconds: 2);
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
@@ -1306,7 +1306,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         dir: dir,
       );
     });
-    _showBubble('Ngon quá! Cảm ơn bé!');
+    _showBubble('Ngon quá! Cảm ơn bạn!');
     _propCtl.duration = const Duration(milliseconds: 2000);
     var cheered = false;
     void tick() {
@@ -1345,7 +1345,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       _showBubble(
         result == CareResult.needStage
             ? petLockedLine
-            : 'Chưa chơi được, bé thử lại nhé!',
+            : 'Chưa chơi được, bạn thử lại nhé!',
         seconds: 2,
       );
       return;
@@ -2007,7 +2007,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                     key: const Key('room-pets-button'),
                     icon: Icons.pets_rounded,
                     color: const Color(0xFF8E6FD8),
-                    label: 'Pet của bé',
+                    label: 'Pet của bạn',
                     onPressed: _openPetPicker,
                   ),
                 if (_canClaimEgg) ...[

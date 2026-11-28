@@ -395,7 +395,7 @@ class _MathScreenState extends ConsumerState<MathScreen>
             child: RoundBackButton(key: Key('math-back-button')),
           ),
         ),
-        body: const Center(child: Text('Bé đã xong đề ngày hôm nay rồi!')),
+        body: const Center(child: Text('Bạn đã xong đề ngày hôm nay rồi!')),
       );
     }
     final question = session.current;

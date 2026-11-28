@@ -118,13 +118,13 @@ void main() {
     expect(validateResidentBook(fewer), isNotEmpty);
   });
 
-  test('{ten} được thay bằng tên bé; không có tên thì "bé"; không sót { }', () {
+  test('{ten} được thay bằng tên bé; không có tên thì "bạn"; không sót { }', () {
     expect(
       fillChildName('Chào {ten}! {ten} giỏi quá.', 'Mai'),
       'Chào Mai! Mai giỏi quá.',
     );
-    expect(fillChildName('Chào {ten}!', null), 'Chào bé!');
-    expect(fillChildName('Chào {ten}!', '   '), 'Chào bé!');
+    expect(fillChildName('Chào {ten}!', null), 'Chào bạn!');
+    expect(fillChildName('Chào {ten}!', '   '), 'Chào bạn!');
     for (final r in _realBook().residents) {
       for (final kind in LineKind.values) {
         for (final line in r.linesOf(kind)) {

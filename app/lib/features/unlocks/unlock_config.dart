@@ -54,28 +54,28 @@ class UnlockConfig {
       threshold: 5,
       rewards: [UnlockReward.goldFrame, UnlockReward.specialDialogue],
       name: 'khung vàng cho sổ sticker',
-      description: 'Các cư dân cũng có lời nói đặc biệt với bé.',
+      description: 'Các cư dân cũng có lời nói đặc biệt với bạn.',
     ),
     UnlockTier(
       id: 'town_fountain',
       threshold: 12,
       rewards: [UnlockReward.townDecor],
       name: 'đài phun nước ở Thị trấn',
-      description: 'Bé ghé Thị trấn xem nhé!',
+      description: 'Bạn ghé Thị trấn xem nhé!',
     ),
     UnlockTier(
       id: 'room_gift',
       threshold: 20,
       rewards: [UnlockReward.roomGift],
       name: 'quà tặng cho Phòng',
-      description: 'Bé nhận được gấu bông Tết để đặt vào Phòng.',
+      description: 'Bạn nhận được gấu bông Tết để đặt vào Phòng.',
     ),
     UnlockTier(
       id: 'title_mathkid',
       threshold: 30,
       rewards: [UnlockReward.title],
       name: 'danh hiệu Nhà toán học nhí',
-      description: 'Tên bé có thêm danh hiệu mới.',
+      description: 'Tên bạn có thêm danh hiệu mới.',
     ),
   ];
 

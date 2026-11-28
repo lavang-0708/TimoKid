@@ -304,7 +304,7 @@ class _BuildingScreenState extends ConsumerState<BuildingScreen> {
   String _challengeSubtitle(BuildingStats stats) {
     if (!_towerOpen(stats)) return 'Làm chặng hôm nay';
     if (_towerFinished) {
-      return 'Bé đã qua cả ${TowerConfig.floorsPerTower} tầng';
+      return 'Bạn đã qua cả ${TowerConfig.floorsPerTower} tầng';
     }
     final floor = _highestFloor + 1;
     final needed = TowerConfig.passNeeded(floor);

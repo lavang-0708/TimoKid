@@ -263,7 +263,7 @@ Question _units(Timo3Generator g, int level, Random r) {
     level,
     r,
     qVi:
-        'Một sợi dây dài 1 m. Bé cắt đi một đoạn dài $a dm $b cm. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?',
+        'Một sợi dây dài 1 m. Bạn cắt đi một đoạn dài $a dm $b cm. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?',
     qEn:
         'A string is 1 m long. A piece $a dm $b cm long is cut off. How many centimetres are left?',
     hVi: hVi,
@@ -293,7 +293,7 @@ Question _cutsquares(Timo3Generator g, int level, Random r) {
     level,
     r,
     qVi:
-        'Một tờ giấy hình chữ nhật có hai cạnh dài $a cm và $b cm. Bé cắt tờ giấy thành các hình vuông nhỏ, mỗi hình vuông có cạnh $s cm, không thừa mảnh nào. Hỏi bé được bao nhiêu hình vuông?',
+        'Một tờ giấy hình chữ nhật có hai cạnh dài $a cm và $b cm. Bạn cắt tờ giấy thành các hình vuông nhỏ, mỗi hình vuông có cạnh $s cm, không thừa mảnh nào. Hỏi bạn được bao nhiêu hình vuông?',
     qEn:
         'A rectangular sheet is $a cm by $b cm. It is cut into small squares of side $s cm with nothing left over. How many squares are there?',
     hVi: 'Đếm xem mỗi cạnh chia được mấy đoạn $s cm$sameMsg.',
@@ -338,7 +338,7 @@ Question _cubefaces(Timo3Generator g, int level, Random r) {
       level,
       r,
       qVi:
-          'Bé xếp $n khối lập phương thành một hàng thẳng trên mặt bàn, các khối áp sát nhau. Hỏi có bao nhiêu mặt của các khối không chạm vào bàn và không chạm vào khối khác?',
+          'Bạn xếp $n khối lập phương thành một hàng thẳng trên mặt bàn, các khối áp sát nhau. Hỏi có bao nhiêu mặt của các khối không chạm vào bàn và không chạm vào khối khác?',
       qEn:
           '$n cubes stand in a straight row on a table, touching each other. How many faces touch neither the table nor another cube?',
       hVi: 'Mỗi khối lộ mặt trên, mặt trước, mặt sau; hai khối ở hai đầu lộ thêm một mặt bên.',
@@ -359,7 +359,7 @@ Question _cubefaces(Timo3Generator g, int level, Random r) {
     level,
     r,
     qVi:
-        'Bé dán $n khối lập phương thành một thanh thẳng rồi sơn toàn bộ mặt ngoài của thanh (cả mặt dưới). Hỏi có bao nhiêu mặt của các khối nhỏ được sơn?',
+        'Bạn dán $n khối lập phương thành một thanh thẳng rồi sơn toàn bộ mặt ngoài của thanh (cả mặt dưới). Hỏi có bao nhiêu mặt của các khối nhỏ được sơn?',
     qEn:
         '$n cubes are glued into a straight bar and the whole outside is painted (bottom too). How many small faces are painted?',
     hVi: 'Mỗi khối có 4 mặt quanh thân thanh; hai khối ở hai đầu có thêm mặt đầu.',

@@ -468,7 +468,7 @@ class CubesGenerator extends QuestionGenerator {
       topic: topic,
       difficulty: level,
       questionVi:
-          'Bé xếp các khối lập phương thành một tháp $n tầng. Tầng trên cùng có 1 khối, mỗi tầng bên dưới có nhiều hơn tầng ngay trên nó $k khối. Hỏi cả tháp có bao nhiêu khối?',
+          'Bạn xếp các khối lập phương thành một tháp $n tầng. Tầng trên cùng có 1 khối, mỗi tầng bên dưới có nhiều hơn tầng ngay trên nó $k khối. Hỏi cả tháp có bao nhiêu khối?',
       questionEn:
           'A tower has $n layers of cubes. The top layer has 1 cube, and each layer has $k more cubes than the layer above it. How many cubes are there?',
       hintVi: 'Viết số khối của từng tầng rồi cộng.',
@@ -503,7 +503,7 @@ class CubesGenerator extends QuestionGenerator {
       formId: formId,
       topic: topic,
       difficulty: 3,
-      questionVi: 'Bé xếp tháp khối lập phương 3 tầng: tầng trên cùng 1 khối, tầng giữa là hình vuông 2 × 2 khối, tầng dưới cùng là hình vuông 3 × 3 khối. Hỏi tháp có bao nhiêu khối?',
+      questionVi: 'Bạn xếp tháp khối lập phương 3 tầng: tầng trên cùng 1 khối, tầng giữa là hình vuông 2 × 2 khối, tầng dưới cùng là hình vuông 3 × 3 khối. Hỏi tháp có bao nhiêu khối?',
       questionEn: 'A tower has 3 layers: the top is 1 cube, the middle is a 2 × 2 square of cubes, the bottom is a 3 × 3 square. How many cubes are there?',
       hintVi: '2 × 2 = 4, 3 × 3 = 9.',
       hintEn: '2 × 2 = 4, 3 × 3 = 9.',
@@ -598,7 +598,7 @@ class CutPaperGenerator extends QuestionGenerator {
       topic: topic,
       difficulty: level,
       questionVi:
-          'Có 1 tờ giấy. Mỗi lần, bé cắt một mảnh giấy thành 2 mảnh. Sau $n lần cắt, bé có bao nhiêu mảnh giấy?',
+          'Có 1 tờ giấy. Mỗi lần, bạn cắt một mảnh giấy thành 2 mảnh. Sau $n lần cắt, bạn có bao nhiêu mảnh giấy?',
       questionEn:
           'There is 1 sheet of paper. Each time, you cut one piece into 2. After $n cuts, how many pieces are there?',
       hintVi: 'Thử với 1 lần cắt, 2 lần cắt.',

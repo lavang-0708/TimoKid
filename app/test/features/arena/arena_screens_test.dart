@@ -138,7 +138,7 @@ void main() {
         find.textContaining('Vàng 5, Bạc 3, Đồng 2, Tham gia 1'),
         findsOneWidget,
       );
-      expect(find.text('Bé chưa thi lần nào'), findsOneWidget);
+      expect(find.text('Bạn chưa thi lần nào'), findsOneWidget);
       expect(find.textContaining('chưa nhận kim cương'), findsOneWidget);
       expect(find.byKey(const Key('arena-gem-balance')), findsOneWidget);
 

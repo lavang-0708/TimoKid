@@ -245,7 +245,7 @@ void main() {
     expect(find.byKey(const Key('room-pet-prop-food')), findsOneWidget);
     expect(find.byKey(const Key('pet-hearts')), findsNothing);
     expect(await shop.foodCount(childId, 'pet_food_fish'), 1);
-    expect(find.text('Ngon quá! Cảm ơn bé!'), findsOneWidget);
+    expect(find.text('Ngon quá! Cảm ơn bạn!'), findsOneWidget);
     final full = tester.getSize(find.byKey(const Key('room-pet-prop-food')));
 
     // Nửa sau: pet nhảy vui (tim) và thức ăn nhỏ dần.

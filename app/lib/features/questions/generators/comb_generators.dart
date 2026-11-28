@@ -31,7 +31,7 @@ class OutfitGenerator extends QuestionGenerator {
         topic: topic,
         difficulty: 1,
         questionVi:
-            'Bé có $a chiếc áo và $b chiếc váy khác nhau. Mỗi lần bé mặc 1 áo và 1 váy. Hỏi bé có bao nhiêu cách chọn trang phục?',
+            'Bạn có $a chiếc áo và $b chiếc váy khác nhau. Mỗi lần bạn mặc 1 áo và 1 váy. Hỏi bạn có bao nhiêu cách chọn trang phục?',
         questionEn:
             'A girl has $a different tops and $b different skirts. She wears 1 top and 1 skirt. How many different outfits can she make?',
         hintVi: 'Vẽ mỗi áo nối với từng váy.',
@@ -372,7 +372,7 @@ class PigeonGenerator extends QuestionGenerator {
         topic: topic,
         difficulty: 2,
         questionVi:
-            'Trong hộp có $r chiếc tất đỏ và $g chiếc tất xanh. Bé nhắm mắt lấy tất. Hỏi phải lấy ít nhất bao nhiêu chiếc để chắc chắn có 2 chiếc cùng màu?',
+            'Trong hộp có $r chiếc tất đỏ và $g chiếc tất xanh. Bạn nhắm mắt lấy tất. Hỏi phải lấy ít nhất bao nhiêu chiếc để chắc chắn có 2 chiếc cùng màu?',
         questionEn:
             'A box has $r red socks and $g blue socks. Without looking, what is the smallest number of socks you must take to be sure of getting 2 of the same colour?',
         hintVi: 'Hãy nghĩ đến trường hợp xui nhất.',
@@ -523,7 +523,7 @@ class Choose2Generator extends QuestionGenerator {
       topic: topic,
       difficulty: level,
       questionVi:
-          'Cửa hàng có $n loại kem khác nhau. Bé được chọn 2 loại khác nhau. Hỏi bé có bao nhiêu cách chọn?',
+          'Cửa hàng có $n loại kem khác nhau. Bạn được chọn 2 loại khác nhau. Hỏi bạn có bao nhiêu cách chọn?',
       questionEn:
           'A shop has $n different ice-cream flavours. You may pick 2 different flavours. How many ways can you choose?',
       hintVi: 'Chọn dâu – vani cũng giống vani – dâu.',
