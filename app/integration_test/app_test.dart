@@ -155,8 +155,9 @@ void main() {
     await tapVisible(const Key('room-town-button'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('town-screen')), findsOneWidget);
-    expect(find.byKey(const Key('town-character-name')), findsOneWidget);
-    expect(find.text('An'), findsOneWidget);
+    // Tên nhân vật không còn ở ô xu/kim cương; hiện trên nhãn nhà hồng.
+    expect(find.byKey(const Key('town-character-name')), findsNothing);
+    expect(find.text('Nhà của An'), findsOneWidget);
     await takeShot('town');
 
     // --- T1-09: đi hết chặng 1 (mảng logic, bậc 1) ---
