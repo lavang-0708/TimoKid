@@ -206,10 +206,6 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                 _tap();
                 context.go(ArenaLobbyScreen.route);
               },
-              onHallOfFameTap: () {
-                _tap();
-                context.go(LeaderboardScreen.route);
-              },
               homeName: profile?.name ?? '',
               showFountain: _mastered >= UnlockConfig.townDecorThreshold,
             ),
@@ -274,9 +270,14 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                         child: GameHudBar(
                           children: [
                             if (profile != null && _hasTitle)
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 4),
-                                child: TitleChip(fontSize: 10),
+                              const Flexible(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 4),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: TitleChip(fontSize: 10),
+                                  ),
+                                ),
                               ),
                             GameStat(
                               icon: Icons.monetization_on_rounded,

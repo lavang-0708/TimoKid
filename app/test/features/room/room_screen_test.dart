@@ -221,7 +221,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('town-screen')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('town-room-house-button')));
+    await tester.tap(find.byKey(const Key('town-room-sign')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('room-screen')), findsOneWidget);
   });
@@ -597,7 +597,12 @@ void main() {
     await tester.pump();
     expect(find.text('Gấu bông ôm thích lắm!'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('room-furniture-den-sao')));
+    await tester.tapAt(
+      tester
+              .getRect(find.byKey(const Key('room-furniture-den-sao')))
+              .centerRight +
+          const Offset(-2, 0),
+    ); // cột nút HUD bên trái che tâm món
     await tester.pump();
     expect(find.text('Đèn sao sáng rồi, đọc sách thôi!'), findsOneWidget);
 

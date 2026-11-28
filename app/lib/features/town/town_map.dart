@@ -39,8 +39,6 @@ import '../../core/database/models.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/press_bounce.dart';
 import '../arena/arena_config.dart';
-import '../leaderboard/hall_of_fame_config.dart';
-import '../leaderboard/hall_of_fame_plaque.dart';
 import '../unlocks/unlock_config.dart';
 import 'town_assets.dart';
 import 'town_roads.dart';
@@ -57,7 +55,6 @@ class TownMap extends StatefulWidget {
     required this.onAreaTap,
     required this.onRoomTap,
     this.onArenaTap,
-    this.onHallOfFameTap,
     this.homeName = '',
     this.showFountain = false,
   });
@@ -68,9 +65,6 @@ class TownMap extends StatefulWidget {
 
   /// Bấm khu Đấu trường (T2-10); null thì không hiện khu này.
   final VoidCallback? onArenaTap;
-
-  /// Bấm Đài vinh danh (Bảng vinh danh); null thì không hiện.
-  final VoidCallback? onHallOfFameTap;
 
   /// Tên nhân vật hiện trên nhãn nhà hồng ("Nhà của Tên"); rỗng thì "Nhà của bạn".
   final String homeName;
@@ -423,14 +417,6 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
               height: h * arenaTownHeight / townFrameHeight,
               child: Image.asset(arenaBuildingAsset, fit: BoxFit.contain),
             ),
-          if (hallOfFameArtReady && widget.onHallOfFameTap != null)
-            Positioned(
-              left: w * hallOfFameTownLeft / townFrameWidth,
-              top: h * hallOfFameTownTop / townFrameHeight,
-              width: w * hallOfFameTownWidth / townFrameWidth,
-              height: h * hallOfFameTownHeight / townFrameHeight,
-              child: Image.asset(hallOfFameBuildingAsset, fit: BoxFit.contain),
-            ),
           if (widget.showFountain) _fountainLayer(w, h),
           ..._dynamicLayers(w, h),
           ..._tapZones(w, h),
@@ -664,93 +650,54 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
     // mà không tràn — chữ nhỏ ở cỡ này chỉ để test, máy thật dùng
     // cỡ đầy đủ).
     final onArenaTap = widget.onArenaTap;
-    final onHallTap = widget.onHallOfFameTap;
     return [
-      if (onHallTap != null)
-        hallOfFameArtReady
-            ? Positioned(
-                left: w * hallOfFameTownLeft / townFrameWidth,
-                top: h * hallOfFameTownTop / townFrameHeight,
-                width: w * hallOfFameTownWidth / townFrameWidth,
-                height: h * hallOfFameTownHeight / townFrameHeight,
-                child: PressBounce(
-                  child: GestureDetector(
-                    key: const Key('town-hall-of-fame'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onHallTap,
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-              )
-            : Positioned(
-                left: w * hallOfFamePlaqueLeft / townFrameWidth,
-                top: h * hallOfFamePlaqueTop / townFrameHeight,
-                width: w * hallOfFamePlaqueWidth / townFrameWidth,
-                height: h * hallOfFamePlaqueHeight / townFrameHeight,
-                child: PressBounce(
-                  child: GestureDetector(
-                    key: const Key('town-hall-of-fame'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onHallTap,
-                    child: const HallOfFamePlaque(),
-                  ),
-                ),
-              ),
       if (onArenaTap != null)
-        Positioned(
-          left: w * arenaTownLeft / townFrameWidth,
-          top: h * arenaTownTop / townFrameHeight,
-          width: w * arenaTownWidth / townFrameWidth,
-          height: h * arenaTownHeight / townFrameHeight,
-          child: PressBounce(
-            child: GestureDetector(
-              key: const Key('town-arena'),
-              behavior: HitTestBehavior.opaque,
-              onTap: onArenaTap,
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
+        zone(arenaTownLot, const Key('town-arena'), onArenaTap, w, h),
       for (var i = 0; i < townAreas.length; i++)
-        Positioned(
-          left: w * townAreas[i].building.left,
-          top: h * townAreas[i].building.top,
-          width: w * townAreas[i].building.width,
-          height: h * townAreas[i].building.height,
-          child: PressBounce(
-            child: GestureDetector(
-              key: Key('town-stage-$i-button'),
-              onTap: () => widget.onAreaTap(i),
-              child: Stack(
-                children: [
-                  const Positioned.fill(
-                    child: ColoredBox(color: Colors.transparent),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        zone(
+          townAreas[i].lot,
+          Key('town-stage-$i-button'),
+          () => widget.onAreaTap(i),
+          w,
+          h,
         ),
-      Positioned(
-        left: w * roomBuildingRect.left,
-        top: h * roomBuildingRect.top,
-        width: w * roomBuildingRect.width,
-        height: h * roomBuildingRect.height,
-        child: PressBounce(
+      zone(
+        roomBuildingLot,
+        const Key('town-room-house-button'),
+        widget.onRoomTap,
+        w,
+        h,
+      ),
+    ];
+  }
+
+  /// Vùng bấm đúng hình ô đất: hộp bao đa giác + ClipPath, nên bấm ra
+  /// ngoài đa giác (đường, ô đất bên cạnh) thì lọt xuống lớp dưới.
+  Widget zone(
+    List<Offset> lot,
+    Key key,
+    VoidCallback onTap,
+    double w,
+    double h,
+  ) {
+    final box = lotBounds(lot);
+    return Positioned(
+      left: w * box.left,
+      top: h * box.top,
+      width: w * box.width,
+      height: h * box.height,
+      child: PressBounce(
+        child: ClipPath(
+          clipper: _LotClipper(lot),
           child: GestureDetector(
-            key: const Key('town-room-house-button'),
-            onTap: widget.onRoomTap,
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: ColoredBox(color: Colors.transparent),
-                ),
-              ],
-            ),
+            key: key,
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: const SizedBox.expand(),
           ),
         ),
       ),
-    ];
+    );
   }
 
   /// Biển tên kiểu game trên từng công trình (góp ý 21/11: thay ô chữ
@@ -809,17 +756,6 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
         widget.onRoomTap,
         const Key('town-room-sign'),
       ),
-      if (widget.onHallOfFameTap != null && hallOfFameArtReady)
-        at(
-          const Offset(hallOfFameTownSignX, hallOfFameTownSignY),
-          GamePlaque(
-            text: 'Đài vinh danh',
-            scale: scale,
-            color: const Color(0xFF8C6BB0),
-          ),
-          widget.onHallOfFameTap!,
-          const Key('town-hall-of-fame-sign'),
-        ),
       if (widget.onArenaTap != null)
         at(
           const Offset(arenaTownSignX, arenaTownSignY),
@@ -925,3 +861,23 @@ const List<Offset> townSignAnchors = <Offset>[
   Offset(1162, 132), // Hội chợ Tổ hợp — trước cửa lều
   Offset(215, 612), // Phòng của bé — trên mái nhà
 ];
+
+/// Cắt vùng bấm theo đa giác ô đất (điểm px khung 1600x900, co về hộp bao).
+class _LotClipper extends CustomClipper<Path> {
+  _LotClipper(this.lot);
+  final List<Offset> lot;
+
+  @override
+  Path getClip(Size size) {
+    final box = lotBounds(lot);
+    final l = box.left * townFrameWidth, t = box.top * townFrameHeight;
+    final bw = box.width * townFrameWidth, bh = box.height * townFrameHeight;
+    return Path()..addPolygon([
+      for (final p in lot)
+        Offset((p.dx - l) / bw * size.width, (p.dy - t) / bh * size.height),
+    ], true);
+  }
+
+  @override
+  bool shouldReclip(_LotClipper old) => old.lot != lot;
+}

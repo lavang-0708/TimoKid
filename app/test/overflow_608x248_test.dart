@@ -864,7 +864,7 @@ void main() {
       await tester.tap(find.byKey(const Key('room-town-button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('town-screen')), findsOneWidget);
-      expect(find.text('An'), findsOneWidget);
+      expect(find.text('Nhà của An'), findsOneWidget);
 
       // Xả exception tràn (xem chú thích nhóm): bàn phím kẹt mở
       // làm cột trái tràn nhẹ, không phải lỗi luồng — xả để nó
@@ -1174,7 +1174,7 @@ void main() {
       await tester.pumpAndSettle();
       _checkNoError(tester, 'Thị trấn 640x320');
       expect(find.byKey(const Key('town-screen')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('town-room-house-button')));
+      await tester.tap(find.byKey(const Key('town-room-sign')));
       await tester.pumpAndSettle();
       _checkNoError(tester, 'quay lại Phòng 640x320');
       expect(find.byKey(const Key('room-screen')), findsOneWidget);

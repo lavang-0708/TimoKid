@@ -216,19 +216,6 @@ void main() {
     expect(find.byKey(const Key('room-screen')), findsOneWidget);
   });
 
-  testWidgets('có Đài vinh danh trên bản đồ, bấm thì sang Bảng vinh danh', (
-    tester,
-  ) async {
-    await pumpTown(tester);
-
-    expect(find.byKey(const Key('town-hall-of-fame')), findsOneWidget);
-    expect(find.text('Đài vinh danh'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('town-hall-of-fame')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('leaderboard-stub')), findsOneWidget);
-  });
-
   testWidgets('xong cả 5 chặng thì hiện đã xong đề ngày', (tester) async {
     await setStatuses(List.filled(5, StageStatus.done));
     await pumpTown(tester);

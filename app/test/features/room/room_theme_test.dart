@@ -301,7 +301,10 @@ void main() {
     await tester.tap(find.byKey(const Key('room-arrange-button')));
     await tester.pumpAndSettle();
     // Món chưa có biến thể nào thì chạm không mở bảng.
-    await tester.tap(find.byKey(const Key('room-furniture-den-sao')));
+    await tester.tapAt(
+      tester.getTopRight(find.byKey(const Key('room-furniture-den-sao'))) +
+          const Offset(-6, 6),
+    ); // cột nút HUD bên trái che tâm món
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('room-variant-sheet')), findsNothing);
 
@@ -361,7 +364,10 @@ void main() {
       lessThan(0.6),
     );
     // Đèn sao chưa mua bản nào: chạm không mở bảng.
-    await tester.tap(find.byKey(const Key('room-furniture-den-sao')));
+    await tester.tapAt(
+      tester.getTopRight(find.byKey(const Key('room-furniture-den-sao'))) +
+          const Offset(-6, 6),
+    ); // cột nút HUD bên trái che tâm món
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('room-variant-sheet')), findsNothing);
     await teardown(tester);
