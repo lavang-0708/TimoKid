@@ -21,8 +21,8 @@ const List<String> onboardingGenders = <String>['girl', 'boy'];
 
 /// Tên hiển thị của từng giới tính.
 const Map<String, String> onboardingGenderNames = <String, String>{
-  'girl': 'Bé gái',
-  'boy': 'Bé trai',
+  'girl': 'Bạn nữ',
+  'boy': 'Bạn nam',
 };
 
 /// 4 tông da cho bé chọn (màu nhân lên lớp thân xám).

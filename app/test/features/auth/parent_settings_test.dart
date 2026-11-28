@@ -80,6 +80,7 @@ void main() {
     await tapKey(tester, 'parent-logout-confirm');
     expect(c.read(authProvider).signedIn, isFalse);
     expect(h.store.data, isEmpty);
+    expect(find.byKey(const Key('login-screen')), findsOneWidget);
     expect(await h.db.settingsDao.getValue(key: lastSyncedKey), isNull);
     expect(await h.db.childrenDao.getFirstChild(), isNotNull);
   });

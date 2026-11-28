@@ -1,5 +1,5 @@
 /// Widget test Phòng (D): màn ăn mừng pet lớn lên, bong bóng tâm trạng,
-/// "Pet của bé" đổi pet đi theo, "Nhận trứng mới" khi pet trưởng thành.
+/// "Pet của bạn" đổi pet đi theo, "Nhận trứng mới" khi pet trưởng thành.
 library;
 
 import 'package:drift/native.dart';
@@ -164,13 +164,15 @@ void main() {
   });
 
   group('chọn pet', () {
-    testWidgets('chỉ có một pet thì không có nút "Pet của bé"', (tester) async {
+    testWidgets('chỉ có một pet thì không có nút "Pet của bạn"', (
+      tester,
+    ) async {
       await pumpRoom(tester);
       expect(find.byKey(const Key('room-pets-button')), findsNothing);
       expect(find.byKey(const Key('room-new-egg-button')), findsNothing);
     });
 
-    testWidgets('đổi pet đi theo bằng "Pet của bé"', (tester) async {
+    testWidgets('đổi pet đi theo bằng "Pet của bạn"', (tester) async {
       await pets.createEgg(childId: childId, species: 'cat', makeActive: false);
       await pumpRoom(tester);
       await tester.tap(find.byKey(const Key('room-pets-button')));

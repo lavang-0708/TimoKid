@@ -379,7 +379,7 @@ class NewStickerDialog extends StatelessWidget {
                   ),
                 const SizedBox(height: 2),
                 Text(
-                  'Bé đã thành thạo ${forms.length == 1 ? 'dạng "${formLabel(forms.first)}"' : '${forms.length} dạng bài mới'}!',
+                  'Bạn đã thành thạo ${forms.length == 1 ? 'dạng "${formLabel(forms.first)}"' : '${forms.length} dạng bài mới'}!',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 16,

@@ -53,7 +53,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sound/sound_service.dart';
-import '../sound/sound_settings.dart';
+import '../settings/settings_dialog.dart';
 import '../../core/animation/animation_gate.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/database/tables.dart';
@@ -438,7 +438,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         seconds: result.removedOldest > 0 ? 3 : 2,
       );
     } catch (_) {
-      if (mounted) _showBubble('Chưa chụp được, bé thử lại nhé', seconds: 2);
+      if (mounted) _showBubble('Chưa chụp được, bạn thử lại nhé', seconds: 2);
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
@@ -1306,7 +1306,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         dir: dir,
       );
     });
-    _showBubble('Ngon quá! Cảm ơn bé!');
+    _showBubble('Ngon quá! Cảm ơn bạn!');
     _propCtl.duration = const Duration(milliseconds: 2000);
     var cheered = false;
     void tick() {
@@ -1345,7 +1345,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       _showBubble(
         result == CareResult.needStage
             ? petLockedLine
-            : 'Chưa chơi được, bé thử lại nhé!',
+            : 'Chưa chơi được, bạn thử lại nhé!',
         seconds: 2,
       );
       return;
@@ -1624,73 +1624,90 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                             if (mounted) _refresh();
                           },
                         ),
+                        const SizedBox(height: 4),
+                        MailHudButton(
+                          key: const Key('room-mail-button'),
+                          showDot: _mailDot,
+                          onPressed: () async {
+                            final id = _childId;
+                            if (id == null) return;
+                            ref.read(soundServiceProvider).playTap();
+                            await showMailboxDialog(context, id);
+                            if (mounted) _refresh();
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: GameHudBar(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (profile != null)
+                            if (profile != null) ...[
                               Flexible(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        profile.name,
-                                        key: const Key('room-character-name'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: gameOutlinedText(16),
-                                      ),
-                                      if (_hasTitle)
-                                        const FittedBox(
-                                          child: TitleChip(fontSize: 10),
+                                child: GameHudBar(
+                                  key: const Key('room-name-chip'),
+                                  children: [
+                                    Flexible(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
                                         ),
-                                    ],
-                                  ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              profile.name,
+                                              key: const Key(
+                                                'room-character-name',
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: gameOutlinedText(16),
+                                            ),
+                                            if (_hasTitle)
+                                              const FittedBox(
+                                                child: TitleChip(fontSize: 10),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            GameStat(
-                              icon: Icons.monetization_on_rounded,
-                              image: '$uiArt/ui_coin.webp',
-                              color: const Color(0xFFF5B83D),
-                              text: '$_xu',
-                              textKey: const Key('room-xu-balance'),
+                              const SizedBox(width: 6),
+                            ],
+                            GameHudBar(
+                              children: [
+                                GameStat(
+                                  icon: Icons.monetization_on_rounded,
+                                  image: '$uiArt/ui_coin.webp',
+                                  color: const Color(0xFFF5B83D),
+                                  text: '$_xu',
+                                  textKey: const Key('room-xu-balance'),
+                                ),
+                                GameStat(
+                                  icon: Icons.diamond_rounded,
+                                  image: '$uiArt/ui_gem.webp',
+                                  color: const Color(0xFFA07BE0),
+                                  text: '$_gems',
+                                  textKey: const Key('room-gem-balance'),
+                                ),
+                                GameStat(
+                                  icon: Icons.star_rounded,
+                                  image: '$uiArt/ui_star.webp',
+                                  color: const Color(0xFFFFC94D),
+                                  text: _unlocked
+                                      ? '$total/$total'
+                                      : '$_done/$total',
+                                  textKey: const Key('room-progress-text'),
+                                ),
+                                const SyncStatusIcon(),
+                              ],
                             ),
-                            GameStat(
-                              icon: Icons.diamond_rounded,
-                              image: '$uiArt/ui_gem.webp',
-                              color: const Color(0xFFA07BE0),
-                              text: '$_gems',
-                              textKey: const Key('room-gem-balance'),
-                            ),
-                            GameStat(
-                              icon: Icons.star_rounded,
-                              image: '$uiArt/ui_star.webp',
-                              color: const Color(0xFFFFC94D),
-                              text: _unlocked
-                                  ? '$total/$total'
-                                  : '$_done/$total',
-                              textKey: const Key('room-progress-text'),
-                            ),
-                            MailHudButton(
-                              key: const Key('room-mail-button'),
-                              showDot: _mailDot,
-                              onPressed: () async {
-                                final id = _childId;
-                                if (id == null) return;
-                                ref.read(soundServiceProvider).playTap();
-                                await showMailboxDialog(context, id);
-                                if (mounted) _refresh();
-                              },
-                            ),
-                            const SyncStatusIcon(),
                           ],
                         ),
                       ),
@@ -1775,7 +1792,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                         onPressed: _toggleArranging,
                       ),
                       const SizedBox(height: 2),
-                      const SoundHudButton(key: Key('sound-settings-button')),
+                      const SettingsHudButton(key: Key('settings-button')),
                     ],
                   ),
                 ),
@@ -2007,7 +2024,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                     key: const Key('room-pets-button'),
                     icon: Icons.pets_rounded,
                     color: const Color(0xFF8E6FD8),
-                    label: 'Pet của bé',
+                    label: 'Pet của bạn',
                     onPressed: _openPetPicker,
                   ),
                 if (_canClaimEgg) ...[

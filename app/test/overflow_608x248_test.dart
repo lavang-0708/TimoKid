@@ -216,7 +216,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       _checkNoError(tester, 'thị trấn có nhân vật nữ');
-      expect(find.byKey(const Key('town-character-name')), findsOneWidget);
+      expect(find.byKey(const Key('town-character-name')), findsNothing);
+      expect(find.byKey(const Key('town-leaderboard-button')), findsOneWidget);
       // (C) v3b: 6 vùng bấm + 9 lớp động hiện ở t=0 vẫn có đủ ở
       // 608x248 (màn hẹp nhất) — nhãn co còn 60% nên không tràn.
       for (var i = 0; i < 5; i++) {
@@ -295,7 +296,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       _checkNoError(tester, 'thị trấn 640x320');
-      expect(find.byKey(const Key('town-character-name')), findsOneWidget);
+      expect(find.byKey(const Key('town-character-name')), findsNothing);
+      expect(find.byKey(const Key('town-leaderboard-button')), findsOneWidget);
       for (var i = 0; i < 5; i++) {
         expect(find.byKey(Key('town-stage-$i-button')), findsOneWidget);
       }
@@ -862,7 +864,7 @@ void main() {
       await tester.tap(find.byKey(const Key('room-town-button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('town-screen')), findsOneWidget);
-      expect(find.text('An'), findsOneWidget);
+      expect(find.text('Nhà của An'), findsOneWidget);
 
       // Xả exception tràn (xem chú thích nhóm): bàn phím kẹt mở
       // làm cột trái tràn nhẹ, không phải lỗi luồng — xả để nó
@@ -1172,7 +1174,7 @@ void main() {
       await tester.pumpAndSettle();
       _checkNoError(tester, 'Thị trấn 640x320');
       expect(find.byKey(const Key('town-screen')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('town-room-button')));
+      await tester.tap(find.byKey(const Key('town-room-sign')));
       await tester.pumpAndSettle();
       _checkNoError(tester, 'quay lại Phòng 640x320');
       expect(find.byKey(const Key('room-screen')), findsOneWidget);

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sound/sound_service.dart';
-import '../sound/sound_settings.dart';
+import '../settings/settings_dialog.dart';
 import '../../core/sync/sync_status_icon.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/database/models.dart';
@@ -11,6 +11,8 @@ import '../../core/database/tables.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/test_build_badge.dart';
 import '../arena/arena_lobby_screen.dart';
+import '../leaderboard/hall_of_fame_config.dart';
+import '../leaderboard/leaderboard_screen.dart';
 import '../building/building_screen.dart';
 import '../character/character_bounce.dart';
 import '../daily_set/daily_set_config.dart';
@@ -165,10 +167,10 @@ class _TownScreenState extends ConsumerState<TownScreen> {
           title: const Text('Thị trấn Diệu Kỳ'),
           actions: [
             TextButton.icon(
-              key: const Key('town-room-button'),
-              onPressed: () => context.go(RoomScreen.route),
-              icon: const Icon(Icons.home_outlined),
-              label: const Text('Phòng'),
+              key: const Key('town-leaderboard-button'),
+              onPressed: () => context.go(LeaderboardScreen.route),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Vinh danh'),
             ),
           ],
         ),
@@ -204,6 +206,7 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                 _tap();
                 context.go(ArenaLobbyScreen.route);
               },
+              homeName: profile?.name ?? '',
               showFountain: _mastered >= UnlockConfig.townDecorThreshold,
             ),
           ),
@@ -226,15 +229,15 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         GameRoundButton(
-                          key: const Key('town-room-button'),
-                          icon: Icons.home_rounded,
-                          image: '$uiArt/ui_icon_room.webp',
+                          key: const Key('town-leaderboard-button'),
+                          icon: Icons.emoji_events_rounded,
+                          image: leaderboardIconAsset,
                           color: const Color(0xFFFFA65C),
-                          label: 'Phòng',
-                          tooltip: 'Về Phòng',
+                          label: 'Vinh danh',
+                          tooltip: 'Bảng vinh danh',
                           onPressed: () {
                             _tap();
-                            context.go(RoomScreen.route);
+                            context.go(LeaderboardScreen.route);
                           },
                         ),
                         const SizedBox(height: 4),
@@ -266,27 +269,13 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                         alignment: Alignment.centerRight,
                         child: GameHudBar(
                           children: [
-                            if (profile != null)
-                              Flexible(
+                            if (profile != null && _hasTitle)
+                              const Flexible(
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        profile.name,
-                                        key: const Key('town-character-name'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: gameOutlinedText(16),
-                                      ),
-                                      if (_hasTitle)
-                                        const FittedBox(
-                                          child: TitleChip(fontSize: 10),
-                                        ),
-                                    ],
+                                  padding: EdgeInsets.symmetric(horizontal: 4),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: TitleChip(fontSize: 10),
                                   ),
                                 ),
                               ),
@@ -343,7 +332,7 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                           },
                         ),
                         const SizedBox(height: 4),
-                        const SoundHudButton(key: Key('sound-settings-button')),
+                        const SettingsHudButton(key: Key('settings-button')),
                       ],
                     ),
                   ],

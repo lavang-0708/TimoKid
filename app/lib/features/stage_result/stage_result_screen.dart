@@ -128,7 +128,7 @@ class _StageResultScreenState extends State<StageResultScreen> {
     final resident = ctx?.residentFor(args.strand);
     if (ctx == null || resident == null) {
       return const Text(
-        'Cảm ơn bé nhé, làm tốt lắm!',
+        'Cảm ơn bạn nhé, làm tốt lắm!',
         style: TextStyle(fontSize: 22),
       );
     }
@@ -143,7 +143,7 @@ class _StageResultScreenState extends State<StageResultScreen> {
     );
     if (text.isEmpty) {
       return const Text(
-        'Cảm ơn bé nhé, làm tốt lắm!',
+        'Cảm ơn bạn nhé, làm tốt lắm!',
         style: TextStyle(fontSize: 22),
       );
     }
@@ -241,13 +241,13 @@ class _StageResultScreenState extends State<StageResultScreen> {
                 )
               else if (tower.passed)
                 const Text(
-                  'Tầng này bé đã qua rồi, không có thưởng thêm.',
+                  'Tầng này bạn đã qua rồi, không có thưởng thêm.',
                   key: Key('tower-result-reward'),
                   style: TextStyle(fontSize: 20),
                 )
               else
                 const Text(
-                  'Thử lại với câu mới nhé, bé làm được!',
+                  'Thử lại với câu mới nhé, bạn làm được!',
                   key: Key('tower-result-reward'),
                   style: TextStyle(fontSize: 22),
                 ),

@@ -7,9 +7,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timokid/core/animation/animation_gate.dart';
 import 'package:timokid/core/database/models.dart';
+import 'package:timokid/features/arena/arena_config.dart';
 import 'package:timokid/features/town/town_assets.dart';
 import 'package:timokid/features/town/town_map.dart';
 import 'package:timokid/features/town/town_roads.dart';
+
+/// Bản đồ 800x450 (đúng 16:9) trong SizedBox nên khung 1600x900 co đúng
+/// một nửa; đổi điểm khung nền sang tọa độ màn hình.
+Offset toScreen(Offset framePoint) => Offset(
+  framePoint.dx / townFrameWidth * 800,
+  framePoint.dy / townFrameHeight * 450,
+);
+
+Offset polygonCentroid(List<Offset> poly) {
+  var area = 0.0, cx = 0.0, cy = 0.0;
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i], b = poly[(i + 1) % poly.length];
+    final cross = a.dx * b.dy - b.dx * a.dy;
+    area += cross;
+    cx += (a.dx + b.dx) * cross;
+    cy += (a.dy + b.dy) * cross;
+  }
+  area /= 2;
+  return Offset(cx / (6 * area), cy / (6 * area));
+}
 
 void main() {
   const statuses = [
@@ -24,17 +45,19 @@ void main() {
     WidgetTester tester, {
     void Function(int index)? onAreaTap,
     VoidCallback? onRoomTap,
+    VoidCallback? onArenaTap,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SizedBox(
             width: 800,
-            height: 360,
+            height: 450,
             child: TownMap(
               statuses: statuses,
               onAreaTap: onAreaTap ?? (_) {},
               onRoomTap: onRoomTap ?? () {},
+              onArenaTap: onArenaTap,
             ),
           ),
         ),
@@ -112,48 +135,47 @@ void main() {
     expect(roomTapped, isTrue);
   });
 
-  testWidgets('bấm đúng tâm từng rect thì gọi đúng khu / Phòng', (
+  testWidgets(
+    'bấm trọng tâm từng ô đất thì gọi đúng khu / Phòng / Đấu trường',
+    (tester) async {
+      final tapped = <String>[];
+      await pumpMap(
+        tester,
+        onAreaTap: (i) => tapped.add('area$i'),
+        onRoomTap: () => tapped.add('room'),
+        onArenaTap: () => tapped.add('arena'),
+      );
+
+      final lots = {
+        for (var i = 0; i < townAreas.length; i++) 'area$i': townAreas[i].lot,
+        'room': roomBuildingLot,
+        'arena': arenaTownLot,
+      };
+      for (final e in lots.entries) {
+        await tester.tapAt(toScreen(polygonCentroid(e.value)));
+        await tester.pump();
+        expect(tapped, [e.key], reason: 'trọng tâm ô ${e.key}');
+        tapped.clear();
+      }
+    },
+  );
+
+  testWidgets('bấm ô vòng quay ngựa gỗ hay mặt đường thì không có gì xảy ra', (
     tester,
   ) async {
-    // Bản đồ 800x360 trong SizedBox: phủ kín (cover) 16:9 → bản đồ
-    // 800x450, căn dọc Alignment(0, -0.75) → lệch trên
-    // -(450-360)*(1-0.75)/2 = -11.25 dp. Tâm rect (tọa độ khung nền
-    // 1600x900) đổi sang tọa độ màn hình theo tỉ lệ đó.
-    const mapWidth = 800.0;
-    const mapHeight = 450.0;
-    const mapTop = -11.25;
-    Offset toScreen(Offset framePoint) => Offset(
-      framePoint.dx / townFrameWidth * mapWidth,
-      mapTop + framePoint.dy / townFrameHeight * mapHeight,
-    );
-
-    final tapped = <int>[];
-    var roomTapped = false;
+    final tapped = <String>[];
     await pumpMap(
       tester,
-      onAreaTap: tapped.add,
-      onRoomTap: () => roomTapped = true,
+      onAreaTap: (i) => tapped.add('area$i'),
+      onRoomTap: () => tapped.add('room'),
+      onArenaTap: () => tapped.add('arena'),
     );
 
-    for (var i = 0; i < townAreas.length; i++) {
-      final rect = townAreas[i].building;
-      final center = Offset(
-        rect.center.dx * townFrameWidth,
-        rect.center.dy * townFrameHeight,
-      );
-      await tester.tapAt(toScreen(center));
-      await tester.pump();
-      expect(tapped, [i], reason: 'tâm rect khu $i phải gọi onAreaTap($i)');
-      tapped.clear();
-    }
-
-    final roomCenter = Offset(
-      roomBuildingRect.center.dx * townFrameWidth,
-      roomBuildingRect.center.dy * townFrameHeight,
-    );
-    await tester.tapAt(toScreen(roomCenter));
+    await tester.tapAt(toScreen(const Offset(1400, 250))); // vòng quay
     await tester.pump();
-    expect(roomTapped, isTrue, reason: 'tâm rect nhà hồng phải gọi onRoomTap');
+    await tester.tapAt(toScreen(const Offset(1150, 250))); // mặt đường
+    await tester.pump();
+    expect(tapped, isEmpty);
   });
 
   testWidgets('cổng bật: xe chạy ↘ nên vị trí đổi sau 500 ms', (tester) async {

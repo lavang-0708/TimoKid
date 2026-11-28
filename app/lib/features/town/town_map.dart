@@ -55,6 +55,7 @@ class TownMap extends StatefulWidget {
     required this.onAreaTap,
     required this.onRoomTap,
     this.onArenaTap,
+    this.homeName = '',
     this.showFountain = false,
   });
 
@@ -64,6 +65,9 @@ class TownMap extends StatefulWidget {
 
   /// Bấm khu Đấu trường (T2-10); null thì không hiện khu này.
   final VoidCallback? onArenaTap;
+
+  /// Tên nhân vật hiện trên nhãn nhà hồng ("Nhà của Tên"); rỗng thì "Nhà của bạn".
+  final String homeName;
 
   /// Hiện đài phun nước (phần thưởng mở khóa T4-04, khi bé thành thạo đủ
   /// số dạng bài; xem `unlock_config.dart`).
@@ -648,60 +652,52 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
     final onArenaTap = widget.onArenaTap;
     return [
       if (onArenaTap != null)
-        Positioned(
-          left: w * arenaTownLeft / townFrameWidth,
-          top: h * arenaTownTop / townFrameHeight,
-          width: w * arenaTownWidth / townFrameWidth,
-          height: h * arenaTownHeight / townFrameHeight,
-          child: PressBounce(
-            child: GestureDetector(
-              key: const Key('town-arena'),
-              behavior: HitTestBehavior.opaque,
-              onTap: onArenaTap,
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
+        zone(arenaTownLot, const Key('town-arena'), onArenaTap, w, h),
       for (var i = 0; i < townAreas.length; i++)
-        Positioned(
-          left: w * townAreas[i].building.left,
-          top: h * townAreas[i].building.top,
-          width: w * townAreas[i].building.width,
-          height: h * townAreas[i].building.height,
-          child: PressBounce(
-            child: GestureDetector(
-              key: Key('town-stage-$i-button'),
-              onTap: () => widget.onAreaTap(i),
-              child: Stack(
-                children: [
-                  const Positioned.fill(
-                    child: ColoredBox(color: Colors.transparent),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        zone(
+          townAreas[i].lot,
+          Key('town-stage-$i-button'),
+          () => widget.onAreaTap(i),
+          w,
+          h,
         ),
-      Positioned(
-        left: w * roomBuildingRect.left,
-        top: h * roomBuildingRect.top,
-        width: w * roomBuildingRect.width,
-        height: h * roomBuildingRect.height,
-        child: PressBounce(
+      zone(
+        roomBuildingLot,
+        const Key('town-room-house-button'),
+        widget.onRoomTap,
+        w,
+        h,
+      ),
+    ];
+  }
+
+  /// Vùng bấm đúng hình ô đất: hộp bao đa giác + ClipPath, nên bấm ra
+  /// ngoài đa giác (đường, ô đất bên cạnh) thì lọt xuống lớp dưới.
+  Widget zone(
+    List<Offset> lot,
+    Key key,
+    VoidCallback onTap,
+    double w,
+    double h,
+  ) {
+    final box = lotBounds(lot);
+    return Positioned(
+      left: w * box.left,
+      top: h * box.top,
+      width: w * box.width,
+      height: h * box.height,
+      child: PressBounce(
+        child: ClipPath(
+          clipper: _LotClipper(lot),
           child: GestureDetector(
-            key: const Key('town-room-house-button'),
-            onTap: widget.onRoomTap,
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: ColoredBox(color: Colors.transparent),
-                ),
-              ],
-            ),
+            key: key,
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: const SizedBox.expand(),
           ),
         ),
       ),
-    ];
+    );
   }
 
   /// Biển tên kiểu game trên từng công trình (góp ý 21/11: thay ô chữ
@@ -747,10 +743,15 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
         ),
       place(
         townAreas.length,
-        GamePlaque(
-          text: 'Phòng của bé',
-          scale: scale,
-          color: const Color(0xFFE58FB0),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GamePlaque(
+            text: widget.homeName.trim().isEmpty
+                ? 'Nhà của bạn'
+                : 'Nhà của ${widget.homeName.trim()}',
+            scale: scale,
+            color: const Color(0xFFE58FB0),
+          ),
         ),
         widget.onRoomTap,
         const Key('town-room-sign'),
@@ -860,3 +861,23 @@ const List<Offset> townSignAnchors = <Offset>[
   Offset(1162, 132), // Hội chợ Tổ hợp — trước cửa lều
   Offset(215, 612), // Phòng của bé — trên mái nhà
 ];
+
+/// Cắt vùng bấm theo đa giác ô đất (điểm px khung 1600x900, co về hộp bao).
+class _LotClipper extends CustomClipper<Path> {
+  _LotClipper(this.lot);
+  final List<Offset> lot;
+
+  @override
+  Path getClip(Size size) {
+    final box = lotBounds(lot);
+    final l = box.left * townFrameWidth, t = box.top * townFrameHeight;
+    final bw = box.width * townFrameWidth, bh = box.height * townFrameHeight;
+    return Path()..addPolygon([
+      for (final p in lot)
+        Offset((p.dx - l) / bw * size.width, (p.dy - t) / bh * size.height),
+    ], true);
+  }
+
+  @override
+  bool shouldReclip(_LotClipper old) => old.lot != lot;
+}

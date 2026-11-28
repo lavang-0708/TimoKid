@@ -3,8 +3,11 @@
 /// không tràn ở màn nhỏ.
 library;
 
+import 'dart:math' as math;
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -240,7 +243,15 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const Key('quest-close')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('town-room-button')));
+      // Bấm vào nhà hồng (khung 1600x900, phủ kín, căn dọc -0.75) ở điểm
+      // không bị cột nút HUD che.
+      final scale = math.max(size.width / 1600, size.height / 900);
+      await tester.tapAt(
+        Offset(
+          (size.width - 1600 * scale) / 2 + 300 * scale,
+          (size.height - 900 * scale) * 0.125 + 650 * scale,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('room-quest-button')), findsOneWidget);
       expect(tester.takeException(), isNull);

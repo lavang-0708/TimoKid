@@ -173,7 +173,7 @@ class _ArenaExamScreenState extends ConsumerState<ArenaExamScreen> {
       _finishing = false;
       _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa nộp được bài, bé thử lại nhé')),
+        const SnackBar(content: Text('Chưa nộp được bài, bạn thử lại nhé')),
       );
     }
   }
@@ -189,8 +189,8 @@ class _ArenaExamScreenState extends ConsumerState<ArenaExamScreen> {
         title: const Text('Nộp bài?'),
         content: Text(
           left == 0
-              ? 'Bé đã trả lời hết ${session.total} câu. Nộp bài nhé?'
-              : 'Bé còn $left câu chưa trả lời. Nộp bài bây giờ nhé?',
+              ? 'Bạn đã trả lời hết ${session.total} câu. Nộp bài nhé?'
+              : 'Bạn còn $left câu chưa trả lời. Nộp bài bây giờ nhé?',
           key: const Key('arena-submit-dialog-text'),
         ),
         actions: [

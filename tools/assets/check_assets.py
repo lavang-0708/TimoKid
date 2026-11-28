@@ -494,7 +494,7 @@ class Checker:
                 # như nền phòng: kiểm như background (không cần alpha).
                 solid = entry["kind"] == "background" or (
                     entry["kind"] == "ui" and entry["id"].endswith("_bg")
-                ) or entry["id"] == "sticker_book_cover"
+                ) or entry["id"] in ("sticker_book_cover", "ui_app_icon")
                 self._check_webp(entry, path, require_alpha=not solid)
             elif entry["file"].endswith((".jpg", ".jpeg")):
                 if not path.read_bytes().startswith(JPEG_SOI):

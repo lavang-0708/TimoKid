@@ -78,7 +78,7 @@ void main() {
 
     expect(find.byKey(const Key('onboarding-screen')), findsOneWidget);
     expect(find.text('Bước 1/4'), findsOneWidget);
-    expect(find.text('Bé là bé gái hay bé trai?'), findsOneWidget);
+    expect(find.text('Chọn nhân vật'), findsOneWidget);
     expect(find.byKey(const Key('onboarding-preview')), findsOneWidget);
     expect(find.byKey(const Key('kid-full-girl-1')), findsOneWidget);
     expect(find.text('Hình tạm'), findsNothing);
@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.byKey(const Key('onboarding-gender-girl')));
     await tapNext(tester);
     expect(find.text('Bước 2/4'), findsOneWidget);
-    expect(find.text('Chọn bộ đồ'), findsOneWidget);
+    expect(find.text('Chọn trang phục khởi đầu'), findsOneWidget);
     expect(find.text('Váy hồng'), findsOneWidget);
     expect(find.text('Váy tím'), findsOneWidget);
     expect(find.text('Váy hồng tạp dề'), findsOneWidget);
@@ -155,7 +155,7 @@ void main() {
     await goToNameStepGirl(tester);
     await enterName(tester, 'An');
     await tapNext(tester);
-    expect(find.text('Chọn một quả trứng'), findsOneWidget);
+    expect(find.text('Chọn một thú cưng của bạn'), findsOneWidget);
 
     final finish = find.byKey(const Key('onboarding-finish-button'));
     expect(tester.widget<ElevatedButton>(finish).onPressed, isNull);
@@ -170,7 +170,7 @@ void main() {
     await goToNameStepGirl(tester);
     await enterName(tester, 'An');
     await tapNext(tester);
-    expect(find.text('Chọn một quả trứng'), findsOneWidget);
+    expect(find.text('Chọn một thú cưng của bạn'), findsOneWidget);
 
     for (final species in ['dog', 'cat', 'rabbit']) {
       final card = find.byKey(Key('onboarding-egg-$species'));

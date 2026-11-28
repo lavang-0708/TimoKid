@@ -256,7 +256,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.store.data, isEmpty);
       expect(c.read(authProvider).signedIn, isFalse);
-      expect(find.byKey(const Key('parent-login')), findsOneWidget);
+      // Đăng nhập bắt buộc: đăng xuất xong về màn đăng nhập.
+      expect(find.byKey(const Key('login-screen')), findsOneWidget);
       // Dữ liệu của bé vẫn còn.
       expect(await h.db.childrenDao.getFirstChild(), isNotNull);
     },

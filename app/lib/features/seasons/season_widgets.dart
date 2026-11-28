@@ -134,7 +134,7 @@ class SeasonEmptyCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Bé vẫn được +50% xu khi làm đề ngày nhé.',
+                    'Bạn vẫn được +50% xu khi làm đề ngày nhé.',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

@@ -40,7 +40,7 @@ class UnlockService {
   /// Dòng tiến độ: "Còn N dạng nữa để mở ..." hoặc lời chúc khi đã mở hết.
   static String progressText(int count) {
     final next = nextTier(count);
-    if (next == null) return 'Bé đã mở hết mọi phần thưởng thành thạo!';
+    if (next == null) return 'Bạn đã mở hết mọi phần thưởng thành thạo!';
     return 'Còn ${next.threshold - count} dạng nữa để mở ${next.name}';
   }
 

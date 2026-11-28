@@ -5,34 +5,46 @@
 /// `town_assets.dart` nên test chạy nhanh, không phụ thuộc ảnh.
 library;
 
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timokid/features/arena/arena_config.dart';
 import 'package:timokid/features/town/town_assets.dart';
+import 'package:timokid/features/town/town_map.dart' show townSignAnchors;
 import 'package:timokid/features/town/town_roads.dart';
 
-/// 6 vùng bấm (5 khu + nhà hồng) theo tỉ lệ 0..1 → đổi sang px
-/// khung nền 1600x900.
-List<Rect> _townFrameRects() {
-  final areas = townAreas.map((a) {
-    final b = a.building;
-    return Rect.fromLTWH(
-      b.left * townFrameWidth,
-      b.top * townFrameHeight,
-      b.width * townFrameWidth,
-      b.height * townFrameHeight,
-    );
-  }).toList();
-  final room = roomBuildingRect;
-  areas.add(
-    Rect.fromLTWH(
-      room.left * townFrameWidth,
-      room.top * townFrameHeight,
-      room.width * townFrameWidth,
-      room.height * townFrameHeight,
-    ),
-  );
-  return areas;
+/// 7 vùng bấm (5 khu + nhà hồng + Đấu trường) là đa giác px khung
+/// nền 1600x900; thứ tự: 5 khu theo townAreas, nhà hồng, Đấu trường.
+List<List<Offset>> _townLots() => [
+  for (final a in townAreas) a.lot,
+  roomBuildingLot,
+  arenaTownLot,
+];
+
+/// [p] cách cạnh nào của [poly] không quá [tol] px.
+bool _nearEdge(List<Offset> poly, Offset p, double tol) {
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i], b = poly[(i + 1) % poly.length];
+    final ab = b - a;
+    final t =
+        (((p - a).dx * ab.dx + (p - a).dy * ab.dy) /
+                (ab.dx * ab.dx + ab.dy * ab.dy))
+            .clamp(0.0, 1.0);
+    if ((p - (a + ab * t)).distance <= tol) return true;
+  }
+  return false;
+}
+
+/// Trọng tâm diện tích của đa giác.
+Offset polygonCentroid(List<Offset> poly) {
+  var area = 0.0, cx = 0.0, cy = 0.0;
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i], b = poly[(i + 1) % poly.length];
+    final cross = a.dx * b.dy - b.dx * a.dy;
+    area += cross;
+    cx += (a.dx + b.dx) * cross;
+    cy += (a.dy + b.dy) * cross;
+  }
+  area /= 2;
+  return Offset(cx / (6 * area), cy / (6 * area));
 }
 
 void main() {
@@ -259,56 +271,76 @@ void main() {
     });
   });
 
-  group('vùng bấm 6 công trình (rect mới đo từ nền v3b)', () {
-    test('tâm mỗi vùng chỉ nằm trong đúng vùng đó', () {
-      final all = _townFrameRects();
+  group('vùng bấm: đa giác ô đất', () {
+    test('trọng tâm mỗi ô đất nằm trong đúng ô đó', () {
+      final all = _townLots();
       for (var i = 0; i < all.length; i++) {
-        final center = all[i].center;
-        final hits = <int>[];
-        for (var j = 0; j < all.length; j++) {
-          if (all[j].contains(center)) hits.add(j);
-        }
-        expect(hits, [i], reason: 'tâm vùng $i nằm trong các vùng $hits');
+        final c = polygonCentroid(all[i]);
+        final hits = [
+          for (var j = 0; j < all.length; j++)
+            if (lotContains(all[j], c)) j,
+        ];
+        expect(hits, [i], reason: 'trọng tâm ô $i nằm trong các ô $hits');
       }
     });
 
-    test('không vùng bấm nào che nhãn của vùng khác', () {
-      // Nhãn dán ở dải cuối vùng bấm (cao ~140 px theo khung nền,
-      // tính cả nhãn phình ở màn nhỏ); vùng vẽ sau đè vùng vẽ trước
-      // (thứ tự: 5 khu theo townAreas, rồi nhà hồng cuối cùng).
-      final all = _townFrameRects();
-      for (var i = 0; i < all.length; i++) {
-        final label = Rect.fromLTWH(
-          all[i].left + 2,
-          all[i].bottom - 140,
-          all[i].width - 4,
-          140,
+    test('ô đất không đè lên điểm nào của đường (xe và vỉa hè)', () {
+      final all = _townLots();
+      final routes = <(TownRoute, bool)>[
+        (car1Route, false),
+        (car2Route, false),
+        (walker1Route, true),
+        (walker2Route, true),
+      ];
+      for (final (route, sidewalk) in routes) {
+        for (var d = 0.0; d <= route.totalLength; d += 5) {
+          final sample = route.sample(d, true);
+          var p = sample.point;
+          if (sidewalk) p = sidewalkPoint(p, sample.legUnit);
+          for (var i = 0; i < all.length; i++) {
+            // Đỉnh đa giác chạm mép đường thì bỏ qua sai số 8 px.
+            if (_nearEdge(all[i], p, 8)) continue;
+            expect(
+              lotContains(all[i], p),
+              isFalse,
+              reason: 'điểm đường $p nằm trong ô đất $i',
+            );
+          }
+        }
+      }
+    });
+
+    test('biển tên nằm trên ô đất của nó', () {
+      final all = _townLots();
+      for (var i = 0; i < townSignAnchors.length; i++) {
+        expect(
+          lotContains(all[i], townSignAnchors[i]),
+          isTrue,
+          reason: 'biển $i (${townSignAnchors[i]}) lệch khỏi ô đất',
         );
-        for (var j = i + 1; j < all.length; j++) {
-          final overlap = label.intersect(all[j]);
-          expect(
-            overlap.isEmpty,
-            isTrue,
-            reason:
-                'nhãn vùng $i bị vùng $j che ${overlap.width}x${overlap.height} px',
-          );
-        }
       }
+      expect(
+        lotContains(arenaTownLot, const Offset(arenaTownSignX, arenaTownSignY)),
+        isTrue,
+        reason: 'biển Đấu trường lệch khỏi ô đất',
+      );
     });
 
-    test('công trình nằm trong đúng vùng bấm của nó', () {
-      final all = _townFrameRects();
-      // Thứ tự: 0 Lôgic, 1 Số học, 2 Con số, 3 Hình học, 4 Tổ hợp,
-      // 5 Nhà của bé.
-      expect(
-        all[2].contains(const Offset(725, 165)),
-        isTrue,
-      ); // thân tháp + đồng hồ
-      expect(all[4].contains(const Offset(1200, 100)), isTrue); // lều hội chợ
-      expect(all[3].contains(const Offset(620, 600)), isTrue); // khối hình học
-      expect(all[3].contains(const Offset(700, 580)), isTrue);
-      expect(all[3].contains(const Offset(820, 620)), isTrue);
-      expect(all[5].contains(const Offset(192, 667)), isTrue); // thân nhà hồng
+    test('công trình nằm trong đúng ô đất của nó', () {
+      final all = _townLots();
+      expect(lotContains(all[2], const Offset(725, 165)), isTrue); // tháp
+      expect(lotContains(all[4], const Offset(1200, 100)), isTrue); // lều
+      expect(lotContains(all[3], const Offset(640, 650)), isTrue);
+      expect(lotContains(all[3], const Offset(820, 640)), isTrue);
+      expect(lotContains(all[5], const Offset(192, 667)), isTrue); // nhà hồng
+    });
+
+    test('vòng quay ngựa gỗ và mặt đường không thuộc ô nào', () {
+      for (final p in const [Offset(1400, 250), Offset(1150, 250)]) {
+        for (final lot in _townLots()) {
+          expect(lotContains(lot, p), isFalse, reason: '$p');
+        }
+      }
     });
   });
 }

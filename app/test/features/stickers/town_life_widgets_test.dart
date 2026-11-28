@@ -462,7 +462,7 @@ void main() {
         find.byKey(const Key('resident-portrait-hiep_si_sang')),
         findsOneWidget,
       );
-      expect(find.text('Cảm ơn bé nhé, làm tốt lắm!'), findsNothing);
+      expect(find.text('Cảm ơn bạn nhé, làm tốt lắm!'), findsNothing);
     });
 
     testWidgets('làm còn vất vả (đúng ngay ≤ 2/5): câu động viên', (
@@ -496,7 +496,7 @@ void main() {
         MaterialApp(home: StageResultScreen(result: resultArgs())),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Cảm ơn bé nhé, làm tốt lắm!'), findsOneWidget);
+      expect(find.text('Cảm ơn bạn nhé, làm tốt lắm!'), findsOneWidget);
       expect(find.byKey(thanks), findsNothing);
     });
   });

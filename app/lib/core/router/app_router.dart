@@ -11,6 +11,7 @@ import '../../features/character/character_view.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/parent_settings_screen.dart';
 import '../../features/building/building_screen.dart';
+import '../../features/leaderboard/leaderboard_screen.dart';
 import '../../features/math/math_screen.dart';
 import '../../features/onboarding/hatch_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -62,6 +63,8 @@ class AppRouter {
         : showHatch
         ? HatchScreen.route
         : RoomScreen.route;
+    // Đăng nhập bắt buộc: chưa có phiên thì màn đầu là đăng nhập (không có
+    // nút quay lại hay bỏ qua), đăng nhập xong mới đi tiếp [afterLogin].
     final firstScreen = showLogin ? '${LoginScreen.route}?first=1' : afterLogin;
     // Góp ý 21/11: mở app thì qua màn khởi động có logo trước.
     final initialLocation = showSplash ? SplashScreen.route : firstScreen;
@@ -74,9 +77,17 @@ class AppRouter {
         ),
         GoRoute(
           path: LoginScreen.route,
-          builder: (context, state) => LoginScreen(
-            next: state.uri.queryParameters['first'] == '1' ? afterLogin : null,
-          ),
+          builder: (context, state) {
+            final q = state.uri.queryParameters;
+            return LoginScreen(
+              next: q['first'] == '1'
+                  ? afterLogin
+                  : q['out'] == '1'
+                  ? RoomScreen
+                        .route // vừa đăng xuất: đăng nhập lại thì vào Phòng
+                  : null,
+            );
+          },
         ),
         GoRoute(
           path: ParentSettingsScreen.route,
@@ -133,6 +144,10 @@ class AppRouter {
         GoRoute(
           path: ArenaLobbyScreen.route,
           builder: (context, state) => const ArenaLobbyScreen(),
+        ),
+        GoRoute(
+          path: LeaderboardScreen.route,
+          builder: (context, state) => const LeaderboardScreen(),
         ),
         GoRoute(
           path: ArenaExamScreen.route,

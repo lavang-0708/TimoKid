@@ -40,11 +40,6 @@ final syncEngineProvider = Provider<SyncEngine>(
   ),
 );
 
-/// Khóa `settings` (chung, chỉ trên máy): đã hỏi đăng nhập lần đầu rồi
-/// (đã đăng nhập hoặc bấm "Dùng không cần tài khoản"). Tiền tố `sync_`
-/// nên không bao giờ đồng bộ.
-const loginPromptDoneKey = 'sync_login_prompt_done';
-
 /// Khóa `settings` (chung, chỉ trên máy): mốc đồng bộ thành công gần nhất
 /// (ISO-8601 UTC) để Cài đặt của bố/mẹ hiện được cả sau khi mở lại app.
 const lastSyncedKey = 'sync_last_synced_at';

@@ -3140,6 +3140,21 @@
       "source": "Muse vẽ AI 21/11 (lô 6 giao diện kiểu game)"
     },
     {
+      "id": "ui_app_icon",
+      "file": "app/assets/images/ui/ui_app_icon.webp",
+      "kind": "ui",
+      "form": "any",
+      "layer": null,
+      "recolorable": false,
+      "line": false,
+      "set": null,
+      "price_xu": null,
+      "price_gem": null,
+      "status": "ready",
+      "name_vi": "Biểu tượng app (màn đăng nhập)",
+      "source": "assets/icon/app_icon_512.png đổi sang WebP lossless"
+    },
+    {
       "id": "ui_logo",
       "file": "app/assets/images/ui/ui_logo.webp",
       "kind": "ui",

@@ -301,7 +301,7 @@ void main() {
         find.textContaining('Vàng 8, Bạc 5, Đồng 3, Tham gia 2'),
         findsOneWidget,
       );
-      expect(find.text('Bé chưa thi lần nào'), findsOneWidget);
+      expect(find.text('Bạn chưa thi lần nào'), findsOneWidget);
     });
 
     testWidgets('bắt đầu thi Chung kết: 30 câu, đồng hồ 120:00', (

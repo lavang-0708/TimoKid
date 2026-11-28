@@ -303,7 +303,7 @@ class _StatusPanel extends StatelessWidget {
                       Expanded(
                         child: Text(
                           best == null
-                              ? 'Bé chưa thi lần nào'
+                              ? 'Bạn chưa thi lần nào'
                               : 'Điểm cao nhất: $best/${format.maxScore}',
                           key: const Key('arena-best-score'),
                           style: const TextStyle(

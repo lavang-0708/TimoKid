@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timokid/core/animation/animation_gate.dart';
 import 'package:timokid/core/database/database_provider.dart';
+import 'package:timokid/core/sync/session_store.dart';
 import 'package:timokid/features/daily_set/daily_set_config.dart';
 import 'package:timokid/features/math/math_session.dart';
 import 'package:timokid/features/sound/audio_gate.dart';
@@ -33,7 +36,15 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('mở đầu nữ, vào Thị trấn, làm hết chặng 1', (tester) async {
-    await app.main();
+    // Đăng nhập bắt buộc: CI không gọi được Neon thật nên bơm phiên giả
+    // (cookie trong bộ nhớ) và máy chủ giả luôn lỗi 503 (đồng bộ báo
+    // offline, không ảnh hưởng việc chơi).
+    await app.main(
+      sessionStore: MemorySessionStore()
+        ..data['auth_cookie'] = 'neon-auth.session_token=ci'
+        ..data['auth_email'] = 'ci@example.com',
+      httpClient: MockClient((_) async => http.Response('', 503)),
+    );
     await tester.pumpAndSettle();
 
     // Trên Android phải convert surface trước rồi mới chụp được
@@ -83,10 +94,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // --- T3-03: máy mới hiện màn đăng nhập bố/mẹ; chọn dùng không cần
-    // tài khoản (CI không gọi Neon thật) ---
-    expect(find.byKey(const Key('login-screen')), findsOneWidget);
-    await tapVisible(const Key('login-skip'));
+    // --- Đăng nhập bắt buộc: có phiên giả nên không hiện màn đăng nhập ---
+    expect(find.byKey(const Key('login-screen')), findsNothing);
 
     // --- T2-03: màn mở đầu nữ (DB mới: chưa xong mở đầu) ---
     expect(find.byKey(const Key('onboarding-screen')), findsOneWidget);
@@ -146,8 +155,9 @@ void main() {
     await tapVisible(const Key('room-town-button'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('town-screen')), findsOneWidget);
-    expect(find.byKey(const Key('town-character-name')), findsOneWidget);
-    expect(find.text('An'), findsOneWidget);
+    // Tên nhân vật không còn ở ô xu/kim cương; hiện trên nhãn nhà hồng.
+    expect(find.byKey(const Key('town-character-name')), findsNothing);
+    expect(find.text('Nhà của An'), findsOneWidget);
     await takeShot('town');
 
     // --- T1-09: đi hết chặng 1 (mảng logic, bậc 1) ---

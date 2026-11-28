@@ -41,10 +41,10 @@ import 'onboarding_service.dart';
 /// (giới tính) chung cho cả hai; bước tên và bước trứng luôn là hai
 /// bước cuối.
 const List<String> _girlStepTitles = <String>[
-  'Bé là bé gái hay bé trai?',
-  'Chọn bộ đồ',
+  'Chọn nhân vật',
+  'Chọn trang phục khởi đầu',
   'Đặt tên cho nhân vật',
-  'Chọn một quả trứng',
+  'Chọn một thú cưng của bạn',
 ];
 
 /// Mã bước dáng nữ, cùng thứ tự với [_girlStepTitles].
@@ -160,7 +160,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa lưu được, bé thử lại nhé')),
+        const SnackBar(content: Text('Chưa lưu được, bạn thử lại nhé')),
       );
     }
   }
@@ -471,7 +471,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Tóc dài xoăn buộc hai bên, đổi màu theo ý bé.',
+              'Tóc dài xoăn buộc hai bên, đổi màu theo ý bạn.',
               style: TextStyle(fontSize: 18),
             ),
           ],

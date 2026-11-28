@@ -37,7 +37,7 @@ class ResidentConfig {
   static const int maxNameLength = 20;
 
   /// Tên gọi khi bé chưa có tên (thay cho `{ten}`).
-  static const String fallbackChildName = 'bé';
+  static const String fallbackChildName = 'bạn';
 
   /// Dấu chỗ trống được phép trong lời thoại.
   static const String namePlaceholder = '{ten}';

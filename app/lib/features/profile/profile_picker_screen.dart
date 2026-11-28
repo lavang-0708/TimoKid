@@ -98,7 +98,7 @@ class _ProfilePickerScreenState extends ConsumerState<ProfilePickerScreen> {
                               key: const Key('profile-add-button'),
                               onPressed: _add,
                               icon: const Icon(Icons.add_circle_rounded),
-                              label: const Text('Thêm bé'),
+                              label: const Text('Thêm người chơi'),
                             ),
                           ],
                         ),
