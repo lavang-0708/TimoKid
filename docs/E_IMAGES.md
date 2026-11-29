@@ -5611,3 +5611,107 @@ semi 0 · magenta r1 0 · vivid 0 · bright-rim 0 · fringe hồng nhạt mép 0
 > Lưu ý: ảnh `preview.png` trong thư mục làm việc gồm cả 2 icon cũ (classsize/weekday). Bản vẽ lại có ảnh xem trước riêng `preview_redraw.png` + `zoom_inspect.png` trong `lot17/work/forms_B2_logic/redraw/`, đã soi 3× trên nền tối. Vẽ lại bằng `cut_redraw.py`: 1 tấm 1600×1600 nền magenta, cắt như `process.py`, fit cạnh dài 384 px.
 
 **Trạng thái: đã đẩy 20 file `.b64` + mục doc này (18 file + 2 icon vẽ lại đè tên) — chờ Claude decode thành `app/assets/images/stickers/sticker_base_logic.webp` và 19 `form_logic_*.webp`.**
+
+### Lô 18 — Đài vinh danh (4 file, 29/11/2026)
+
+Phong cách v3b pastel như lô 11 (đấu trường), sáng trên-trái, không chữ,
+không số. Tổng PNG 1.381.862 B (~1,84 MB .b64).
+
+| File | Byte | SHA-256 | Khung / Đích decode |
+|---|---|---|---|
+| hall_of_fame_building.png | 94.874 | `2502837b86ad6478ea599ec40bdef75b2dd87759c11d8592a85118c927cb1da1` | 1024×640, bbox 186, 838, 42, 600, chân y=600 → `app/assets/images/town/hall_of_fame_building.png` |
+| hall_of_fame_bg.png | 608.279 | `3dbeb55754ada46a8162579adf84217f560ad8c177baf703e60b8e0e705c16b6` | 1600×900 RGB đục, 256 màu → `app/assets/images/backgrounds/hall_of_fame_bg.png` |
+| ui_icon_leaderboard.png | 20.743 | `b800df03331045fd8d6c264075b9da21b62576e58ff74e782fb3c7accb2e86e2` | 256×256, nút tròn xanh pastel → `app/assets/images/ui/ui_icon_leaderboard.png` |
+| town_v3.png | 657.966 | `dba792ed4fe3d1feb93e243c023d310f531a116deafbd8ec14660b724c127b45` | 1600×900, palette 256 màu → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên) |
+
+Toà Đài vinh danh: sảnh nhỏ kiểu đền, 6 cột kem, mái tam giác đào với
+viền tím nhạt, cúp vàng lớn trên nóc, bục 3 bậc phía trước, 6 cờ đuôi nheo
+trên cọc quanh bệ. Không chữ/số, không bóng mờ tràn khung, không viền halo
+trắng. Khe nhìn xuyên giữa các cột (661 px lỗ kín) là khoảng trống thật
+giữa cột — đúng thiết kế như vòm đấu trường (1.522 px). Nền màn Bảng vinh
+danh: sảnh trong nhà ấm áp, rèm đào bên trái, dây cờ tam giác trên cao, đèn
+trần, kệ cúp + tủ gỗ bên trái; vùng GIỮA và BÊN PHẢI trống sáng phẳng
+(lum giữa 206,0±9,4, phải 200,8±8,6; 0 px tối <100 ở cả hai vùng) để app
+vẽ bục và danh sách lên đó; không chữ/số/người. Icon nút tròn mở Bảng vinh
+danh ở màn thị trấn (thay nút Phòng), vẽ cùng bộ với `ui_icon_room` /
+`ui_icon_shop` / `ui_icon_town`: cùng khung 256×256, cùng nút tròn r=126,
+rãnh tối r=93, gradient dọc sáng trên–tối dưới, bóng mềm trên-trái; nút
+xanh dương pastel (màu thứ 4, khác đào/xanh lá/tím của bộ); hình cúp vàng
+2 quai trên bục 3 bậc. Không chữ, không số, nền trong suốt.
+
+## (a) Bục: VÀNG giữa cao nhất (hạng 1), BẠC trái, ĐỒNG phải
+
+Theo quyết chủ dự án 29/11 ~04:00. Toà nhà tô lại bằng code (đổi màu theo
+độ sáng từng pixel, chỉ 2 bậc trái/giữa; cột/mái/cúp/cờ không đổi — 0 px
+trên y<522): trái vàng (219,153,69) → **bạc (164,164,166)** (x 328–454,
+y 528–596); giữa bạc (194,171,176) → **vàng (212,171,82)** (x 449–578,
+y 522–600); phải đồng không đổi (x 573–700, y 530–591). Icon
+`ui_icon_leaderboard` **không sửa**: đã vẽ đúng vàng-giữa/bạc-trái/đồng-phải
+từ đầu. Bản v1 (bục bạc-giữa) đã bỏ, không đẩy.
+
+## (b) Vị trí: CÁCH (1) — lô vòng quay ngựa gỗ góc trên-phải (ĐÃ CHỌN)
+
+Chủ dự án chốt cách (1), không dùng góc nhỏ 117×100 ở bản v1. So sánh bằng
+code (cả 2 cách đều đo trên town_v3 thật): cách (1) scale 0,40 / art
+261×224, tâm chân **(1465, 318)**, nền cỏ 99%; cách (2) lô công viên giữa
+chỉ scale 0,33 / art 215×184, tâm chân (1197, 518), nền cỏ 67% (đè đường
+mòn + luống hoa), sprite-first không vừa ở mọi scale. Lý do chọn cách (1):
+to cỡ đấu trường (261 so với 285); nền cỏ sạch 99%; lô hội chợ vốn là khu
+vui chơi — thay vòng quay bằng Đài vinh danh giữ đúng tính chất "điểm
+đến", hội chợ vẫn còn lều sọc; công viên là khu thiên nhiên/chơi — xoá đồ
+chơi làm mất bản sắc công viên.
+
+Nền mới (`town_v3.png`, từ `town_v3_new_opt1`): xoá vòng quay + quầy hàng
++ hàng rào trong ở lô góc trên-phải (x 1300–1600, y 110–345), trả cỏ khớp
+lô; lều sọc giữ nguyên. **Mặt đường + vỉa hè giữ y hệt từng pixel** (đường:
+0 px khác; ngoài vùng xoá: 0 px khác — kiểm bằng so sánh palette-index).
+File < 1 MB (`.b64` ≈ 877 KB, dưới trần 1.217.688 B). Nền cách (2)
+(`town_v3_new_opt2.png`, 677.277 B) chỉ để so sánh, không đẩy.
+
+Lưu ý: khung ảnh Đài vinh danh tràn mép phải bản đồ 71 px (chỉ pixel trong
+suốt; art kết thúc x=1595, tròn trong bản đồ). Nền thị trấn dùng
+`BoxFit.fill` nên toàn bộ 1600×900 luôn hiện đầy đủ (kéo giãn, không cắt)
+— art vẫn thấy trọn trên mọi màn hình.
+
+## (c) Đấu trường: vị trí mới (giữ sprite riêng, không vẽ vào nền)
+
+Mép trái cũ đè đường (3.008 px chồng đường, x 1200–1380, y 560–754 — đo
+bằng code). Vị trí mới gọn trong lô góc dưới-phải, mép trái cách đường
+≥10 px.
+
+| | Cũ | Mới |
+|---|---|---|
+| Khung (x, y, rộng, cao) | (1190, 536, 374, 234) | **(1248, 542, 307, 192)** |
+| Scale | 0,365 | **0,30** |
+| Art (rộng × cao) | 285×204 | **235×167** |
+| Tâm chân | (1376, 754) | **(1402, 721)** |
+| Biển hiệu (suy từ vị trí cũ) | (1437, 668) | **(1452, 651)** |
+
+Giữ sprite riêng vì app đã có sẵn cơ chế sprite + khung bấm (chỉ đổi số);
+vẽ vào nền phải đổi code mà không đẹp hơn rõ rệt. Đấu trường mới vẫn che
+hồ nước như vị trí cũ (chỉ còn vệt nước phải x 1519–1550 + vệt dưới
+y 721–726 lộ ra); muốn thấy rõ hồ thì dời/thu hồ trong lần vẽ nền sau.
+
+## (d) Khung bấm (khung 1600×900, đo bằng code)
+
+| Mục | Khung (x, y, rộng, cao) | Ghi chú |
+|---|---|---|
+| Lều Hội chợ Tổ hợp | **(1010, 20, 245, 165)** | Chỉ lô lều (sọc hồng x 1013–1250, y 11–171 + đế lều). Khung cũ trong `townAreas` (Hội chợ x 1080–1560, y 5–380) bao cả lều + vòng quay — cần tách thành 2 khung (lều + Đài vinh danh) khi code. |
+| Đài vinh danh | **(1335, 95, 261, 224)** | Theo khung art, theo quyết chủ dự án 29/11 ~14:06. Khung hiển thị là (1261, 78, 410, 256) — tràn mép phải 71 px (pixel trong suốt) nên không dùng làm khung bấm. |
+| Đấu trường | **(1248, 542, 307, 192)** | = khung hiển thị mới. Art (1285, 555, 235, 167). |
+
+Kỹ thuật: khử magenta 3 lớp, m2/m3 chỉ trong 3 px quanh magenta thật,
+không `binary_fill_holes`; `finish()` chỉ trong 3 px mép trong suốt; toà
+nhà quantize MAXCOVERAGE 256 + Floyd-Steinberg; nền đục quantize
+MEDIANCUT 256 (như arena_bg). Sửa bằng code ở toà nhà v1: vẽ lại 29 px
+magenta dither (x324–330, y576–585, màu (189,0,181)) + 211 px trắng tinh
+dither lốm đốm ở mép bằng donor-median khớp bảng màu, alpha giữ nguyên;
+cổng sau sửa: semi 0, magenta 0, bright-rim 0, halo trắng 0. Cổng kiểm
+toà nhà v2: semi 0, magenta 0, bright-rim 0, white-halo 0; alpha không đổi
+1 px; bbox/chân y không đổi; diff 17.333 px, 0 px ngoài 2 mask bậc. Cổng
+kiểm icon: semi 0, magenta r1 0, bright-rim 0, halo trắng 0, 256 màu, đọc
+rõ ở 72 px và 48 px cạnh 3 icon cũ. Lưu ý: pictogram icon có màu (cúp
+vàng + bục 3 màu kim loại) thay vì trắng như 3 icon cũ — theo brief "cúp
+vàng nhỏ trên bục 3 bậc"; bục trắng sẽ mất phân biệt vàng/bạc/đồng.
+
+Chưa decode (chờ Claude decode).
