@@ -85,6 +85,11 @@ void main() {
               const Scaffold(key: Key('leaderboard-stub')),
         ),
         GoRoute(
+          path: '/practice',
+          builder: (context, state) =>
+              const Scaffold(key: Key('practice-stub')),
+        ),
+        GoRoute(
           path: RoomScreen.route,
           builder: (context, state) => const RoomScreen(),
         ),
@@ -329,5 +334,13 @@ void main() {
     await tester.tap(find.byKey(const Key('town-leaderboard-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('leaderboard-stub')), findsOneWidget);
+  });
+
+  testWidgets('nút Ôn luyện ở HUD mở màn Ôn luyện', (tester) async {
+    await pumpTown(tester);
+    expect(find.byTooltip('Ôn luyện'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('town-practice-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('practice-stub')), findsOneWidget);
   });
 }
