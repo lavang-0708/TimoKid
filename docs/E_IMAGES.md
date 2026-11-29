@@ -5615,14 +5615,14 @@ semi 0 · magenta r1 0 · vivid 0 · bright-rim 0 · fringe hồng nhạt mép 0
 ### Lô 18 — Đài vinh danh (4 file, 29/11/2026)
 
 Phong cách v3b pastel như lô 11 (đấu trường), sáng trên-trái, không chữ,
-không số. Tổng PNG 1.407.650 B (~1,88 MB .b64).
+không số. Tổng PNG 1.405.490 B (~1,87 MB .b64).
 
 | File | Byte | SHA-256 | Khung / Đích decode |
 |---|---|---|---|
 | hall_of_fame_building.png | 94.874 | `2502837b86ad6478ea599ec40bdef75b2dd87759c11d8592a85118c927cb1da1` | 1024×640, bbox 186, 838, 42, 600, chân y=600 → `app/assets/images/town/hall_of_fame_building.png` |
 | hall_of_fame_bg.png | 608.279 | `3dbeb55754ada46a8162579adf84217f560ad8c177baf703e60b8e0e705c16b6` | 1600×900 RGB đục, 256 màu → `app/assets/images/backgrounds/hall_of_fame_bg.png` |
 | ui_icon_leaderboard.png | 20.743 | `b800df03331045fd8d6c264075b9da21b62576e58ff74e782fb3c7accb2e86e2` | 256×256, nút tròn xanh pastel → `app/assets/images/ui/ui_icon_leaderboard.png` |
-| town_v3.png | 683.754 | `c0322a7dd8358951017a5999654af405cdd9d7924bd230fb0115cd2018714837` | 1600×900, palette 256 màu → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên) |
+| town_v3.png | 681.594 | `88d1d80cca4130af7ed5978070370ecb7ae3e5c3e1bbcd038510451702f950fb` | 1600×900, palette 256 màu → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên) |
 
 Toà Đài vinh danh: sảnh nhỏ kiểu đền, 6 cột kem, mái tam giác đào với
 viền tím nhạt, cúp vàng lớn trên nóc, bục 3 bậc phía trước, 6 cờ đuôi nheo
@@ -5679,6 +5679,26 @@ vòng quay/quầy đã xoá). Nốt trung thực: 5 px đổi ở mép dưới l
 ΔG=5, mắt thường không thấy). File < 1 MB (`.b64` ≈ 911.672 B, dưới trần
 1.217.688 B). Nền cách (2) (`town_v3_new_opt2.png`, 677.277 B) chỉ để so
 sánh, không đẩy.
+
+Nền mới **v3** (`town_v3.png`, từ `town_v3_new_v3.png`, 681.594 B, SHA
+`88d1d80c…`) **thay thế bản v2** (SHA `c0322a7dd835…`): v2 đã decode — núi/trời
+và quầy hồng ổn — nhưng Claude soi phóng to (ghép Đài ở khung art) thấy còn
+2 lỗi lộ ra ngoài toà nhà: (1) góc trên-trái lô (x 1300–1385, y 185–205) mép
+cỏ là đường ngang thẳng cắt cứng + còn sót mẩu đầu ngựa/chóp vòng quay
+(x 1345–1368, y 165–192); (2) góc dưới-phải lô (x 1530–1600, y 325–395, sát
+vạch qua đường) vỉa hè lát gạch bị vỡ, vệt cỏ loang ra vỉa hè, bó vỉa đứt.
+V3 sửa bằng code trên nền v2, chỉ đổi 5.699 px trong 2 vùng (+ feather):
+(1) mẩu sót xoá sạch (dải tan x 1345–1420, y 165–192; tan px 206 → 68, 68
+còn lại là bó vỉa chéo mới màu be đều); mép cỏ vẽ lại theo đường chéo
+isometric y = 200 − 0,19·(x − 1310) + dải vỉa hè nhạt + bó vỉa như các lô
+khác; (2) vỉa hè + bó vỉa góc dưới-phải vẽ lại bằng warp-clone từ
+x 1420–1510, biên cỏ neo theo BẢN GỐC (y 358 → 343), bụi cây (1545, 340–355)
++ hoa là chi tiết gốc giữ nguyên, vạch qua đường giữ y hệt. **Mặt đường
+nhựa 0 px đổi** (46 px lệch palette ở mép feather lô, không phải đường).
+Quầy hồng 0 px đổi; núi/trời y<130 0 px đổi. Lưu ý: bản gốc v3 (684.039 B,
+SHA `483ce4d8…`) trúng mẫu secret-scan (AKID + 32 ký tự trong chuỗi base64)
+nên đã mã lại PNG lossless ở compress_level 9 — pixel y hệt, chỉ đổi
+byte/SHA (681.594 B, SHA `88d1d80c…`), `.b64` 908.792 B.
 
 Lưu ý: khung ảnh Đài vinh danh tràn mép phải bản đồ 71 px (chỉ pixel trong
 suốt; art kết thúc x=1595, tròn trong bản đồ). Nền thị trấn dùng
