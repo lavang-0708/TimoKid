@@ -5747,3 +5747,20 @@ vàng + bục 3 màu kim loại) thay vì trắng như 3 icon cũ — theo brief
 vàng nhỏ trên bục 3 bậc"; bục trắng sẽ mất phân biệt vàng/bạc/đồng.
 
 Chưa decode (chờ Claude decode).
+
+## Lô 19 — Tranh video giới thiệu app (6 tranh 1920×1080, chưa decode)
+
+Vẽ cho video giới thiệu app (~80 giây). Phong cách pastel 3D như app (v3b). Bé gái bộ 11 Công chúa rồng + 3 thú cưng khởi đầu (chó vàng tai rủ, mèo cam vòng cổ xanh + chuông, thỏ trắng khăn xanh). KHÔNG chữ/số/logo trong ảnh — chủ dự án tự chèn chữ tiếng Việt; mỗi tranh chừa vùng trống sáng, phẳng để đặt chữ. PNG RGB đục, 1920×1080, quantize MEDIANCUT (giảm màu để vừa trần .b64 đơn lẻ ~1.217.688 B, không đổi bố cục). Đích decode: `media/video/<tên>.png`.
+
+| File | Byte | SHA-256 | Màu | Vùng trống để đặt chữ (đo bằng code: mean/std độ sáng) |
+|---|---|---|---|---|
+| intro.png | 863.751 | `479f65543388…` | 128 | 1/3 trên (0,0,1920,360): 214,4 / 6,2 — bầu trời trong, tường thấp + cổng nhỏ, bé + 3 pet nửa dưới |
+| part_learn.png | 730.757 | `4ef60d6da3cd…` | 128 | 1/3 trái (0,0,640,1080): 230,5 / 3,1 — bé cầm bút chì khổng lồ, khối hình học + khối số 3D 1,2,3,5, tháp chuông xa |
+| part_rewards.png | 663.309 | `6536176ac0dc…` | 48 | 1/3 trái (0,0,640,1080): 227,9 / 1,2 — phòng ấm, rương báu mở, xu vàng + kim cương, sticker bay, cúp vàng |
+| part_practice.png | 911.325 | `6597ccbe319b…` | 128 | 1/3 trái (0,0,640,1080): 233,9 / 10,8 — bàn học, tập đề trắng + bút + đồng hồ cát, bé làm bài, 3 pet cổ vũ |
+| part_parents.png | 840.509 | `4e5777805df8…` | 128 | 1/3 trái (0,0,640,1080): 234,6 / 0,5 — bố/mẹ chung chung xem tablet biểu đồ cột + đường, không chữ/số |
+| outro.png | 874.817 | `a5a87cdbc8ae…` | 40 | Giữa-trên (640,0,1280,360): 222,0 / 8,5 — thị trấn hoàng hôn, bé + 3 pet vẫy chào |
+
+Nốt trung thực: (1) outro chỉ 40 màu (48 màu vượt trần .b64) nên màu hơi nhạt hơn bản gốc — bản đầy màu giữ tại `lot19/work/src/outro_src.png`. (2) part_practice: dây sao trang trí ở góc trên-trái làm std vùng trống 10,8 (vẫn sáng, mean 233,9). (3) outro: đỉnh tháp chuông chạm nhẹ đáy vùng giữa-trên (y≈310–360); dải y 0–270 sạch hoàn toàn (std 6,6). (4) part_learn: chót cánh trái của bé hơi chạm mép phải vùng trống (std vẫn 3,1). (5) part_practice .b64 ước tính 1.215.100 B, chỉ dưới trần 2.588 B. Tổng .b64 6 file ≈ 6.512.628 B — khi đẩy chia 2 lần (3+3 file) vì trần HTTP ~5 MB/lần.
+
+Chưa decode (chờ Claude decode).
