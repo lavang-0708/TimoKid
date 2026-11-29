@@ -19,10 +19,25 @@ import 'practice_content.dart';
 
 const Color _cream = Color(0xFFFFF6E8);
 const Color _plum = Color(0xFF6C4C8C);
-const Color _plumSoft = Color(0xFFEADCF5);
 const Color _green = Color(0xFF3FA66B);
 const Color _red = Color(0xFFD9534F);
 const String _font = 'Nunito';
+
+const Color _border = Color(0xFFE3D3BC);
+const List<BoxShadow> _softShadow = [
+  BoxShadow(color: Color(0x14000000), offset: Offset(0, 3), blurRadius: 8),
+];
+
+BoxDecoration _cardDecoration(
+  Color color, {
+  double radius = 20,
+  bool shadow = true,
+}) => BoxDecoration(
+  color: color,
+  borderRadius: BorderRadius.circular(radius),
+  border: Border.all(color: _border, width: 2),
+  boxShadow: shadow ? _softShadow : null,
+);
 
 enum _Phase { home, round, result }
 
@@ -189,13 +204,17 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       return Expanded(
         child: Padding(
           padding: const EdgeInsets.all(3),
-          child: Material(
-            color: exam ? _plum : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            elevation: 2,
+          child: Ink(
+            decoration: exam
+                ? BoxDecoration(
+                    color: _plum,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: _softShadow,
+                  )
+                : _cardDecoration(Colors.white),
             child: InkWell(
               key: Key('practice-card-${g.code}'),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               onTap: () => _start(bank, g),
               child: Center(
                 child: FittedBox(
@@ -410,61 +429,91 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 220,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              FittedBox(
-                child: Text(
-                  '${r.points}/${r.maxPoints} điểm',
-                  key: const Key('practice-score'),
+        Center(
+          child: Container(
+            width: 220,
+            padding: const EdgeInsets.all(10),
+            decoration: _cardDecoration(Colors.white),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  child: Text(
+                    '${r.points}/${r.maxPoints} điểm',
+                    key: const Key('practice-score'),
+                    style: const TextStyle(
+                      fontFamily: _font,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                      color: _plum,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Đúng ${r.correctCount}/${r.total} câu',
+                  key: const Key('practice-correct'),
                   style: const TextStyle(
                     fontFamily: _font,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const Key('practice-again'),
+                    style: FilledButton.styleFrom(backgroundColor: _plum),
+                    onPressed: () => setState(() => _phase = _Phase.home),
+                    child: const Text('Ôn tiếp'),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    key: const Key('practice-exit'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _plum,
+                      side: const BorderSide(color: _plum, width: 2),
+                    ),
+                    onPressed: () => context.go(TownScreen.route),
+                    child: const Text('Thoát'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Bấm vào câu để xem lại bài làm',
+                  style: TextStyle(
+                    fontFamily: _font,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
                     color: _plum,
                   ),
                 ),
-              ),
-              Text(
-                'Đúng ${r.correctCount}/${r.total} câu',
-                key: const Key('practice-correct'),
-                style: const TextStyle(
-                  fontFamily: _font,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.start,
+                  children: [
+                    for (var i = 0; i < r.total; i++)
+                      _ResultChip(
+                        index: i,
+                        ok: r.correct[i],
+                        onTap: () => _showReview(r, i),
+                      ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              FilledButton(
-                key: const Key('practice-again'),
-                style: FilledButton.styleFrom(backgroundColor: _plum),
-                onPressed: () => setState(() => _phase = _Phase.home),
-                child: const Text('Ôn tiếp'),
-              ),
-              const SizedBox(height: 6),
-              OutlinedButton(
-                key: const Key('practice-exit'),
-                onPressed: () => context.go(TownScreen.route),
-                child: const Text('Thoát'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < r.total; i++)
-                  _ResultChip(
-                    index: i,
-                    ok: r.correct[i],
-                    onTap: () => _showReview(r, i),
-                  ),
               ],
             ),
           ),
@@ -561,13 +610,9 @@ class _QuestionImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _plumSoft, width: 2),
-      ),
+      decoration: _cardDecoration(Colors.white, radius: 14, shadow: false),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth;
