@@ -103,6 +103,9 @@ flutter:
     - assets/images/residents/
     - assets/images/stickers/
     - assets/images/unlocks/
+    # Ôn luyện: 75 ảnh câu hỏi đề thật TIMO 2 Vòng Quốc gia 2026 (cắt
+    # thẳng từ PDF; check_assets.py bỏ qua thư mục này).
+    - assets/images/practice/
     # Thư mục con KHÔNG tự động đi kèm theo mục thư mục cha (kiểm
     # chứng ở T2-03 với Flutter 3.50: `ManifestAssetBundle` chỉ liệt
     # kê file trực tiếp trong thư mục, không đệ quy) — mỗi thư mục

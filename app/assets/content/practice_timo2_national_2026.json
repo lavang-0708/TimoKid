@@ -1,0 +1,903 @@
+{
+ "source": "WKC – TIMO 2 National Round 2026 (3 đề tặng kèm đáp án): đề số 3, 7, 13",
+ "points_per_question": 4,
+ "parts": {
+  "logic": "Logical Thinking | Tư duy logic",
+  "arith": "Arithmetic | Số học",
+  "number": "Number Theory | Lý thuyết số",
+  "geo": "Geometry | Hình học",
+  "comb": "Combinatorics | Tổ hợp"
+ },
+ "items": [
+  {
+   "id": "timo2_nr2026_e03_q01",
+   "exam": 3,
+   "no": 1,
+   "part": "logic",
+   "image": "assets/images/practice/e03_q01.webp",
+   "w": 1100,
+   "h": 215,
+   "type": "number",
+   "answer": 56
+  },
+  {
+   "id": "timo2_nr2026_e03_q02",
+   "exam": 3,
+   "no": 2,
+   "part": "logic",
+   "image": "assets/images/practice/e03_q02.webp",
+   "w": 1100,
+   "h": 246,
+   "type": "letter",
+   "answer": "Z"
+  },
+  {
+   "id": "timo2_nr2026_e03_q03",
+   "exam": 3,
+   "no": 3,
+   "part": "logic",
+   "image": "assets/images/practice/e03_q03.webp",
+   "w": 1100,
+   "h": 169,
+   "type": "number",
+   "answer": 46
+  },
+  {
+   "id": "timo2_nr2026_e03_q04",
+   "exam": 3,
+   "no": 4,
+   "part": "logic",
+   "image": "assets/images/practice/e03_q04.webp",
+   "w": 1100,
+   "h": 428,
+   "type": "number",
+   "answer": 48
+  },
+  {
+   "id": "timo2_nr2026_e03_q05",
+   "exam": 3,
+   "no": 5,
+   "part": "logic",
+   "image": "assets/images/practice/e03_q05.webp",
+   "w": 1100,
+   "h": 473,
+   "type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ],
+   "answer": "Tuesday"
+  },
+  {
+   "id": "timo2_nr2026_e03_q06",
+   "exam": 3,
+   "no": 6,
+   "part": "arith",
+   "image": "assets/images/practice/e03_q06.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 23
+  },
+  {
+   "id": "timo2_nr2026_e03_q07",
+   "exam": 3,
+   "no": 7,
+   "part": "arith",
+   "image": "assets/images/practice/e03_q07.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 270
+  },
+  {
+   "id": "timo2_nr2026_e03_q08",
+   "exam": 3,
+   "no": 8,
+   "part": "arith",
+   "image": "assets/images/practice/e03_q08.webp",
+   "w": 1100,
+   "h": 118,
+   "type": "number",
+   "answer": 240
+  },
+  {
+   "id": "timo2_nr2026_e03_q09",
+   "exam": 3,
+   "no": 9,
+   "part": "arith",
+   "image": "assets/images/practice/e03_q09.webp",
+   "w": 1100,
+   "h": 724,
+   "type": "number",
+   "answer": 9
+  },
+  {
+   "id": "timo2_nr2026_e03_q10",
+   "exam": 3,
+   "no": 10,
+   "part": "arith",
+   "image": "assets/images/practice/e03_q10.webp",
+   "w": 1100,
+   "h": 270,
+   "type": "number",
+   "answer": 60
+  },
+  {
+   "id": "timo2_nr2026_e03_q11",
+   "exam": 3,
+   "no": 11,
+   "part": "number",
+   "image": "assets/images/practice/e03_q11.webp",
+   "w": 1100,
+   "h": 219,
+   "type": "number",
+   "answer": 5
+  },
+  {
+   "id": "timo2_nr2026_e03_q12",
+   "exam": 3,
+   "no": 12,
+   "part": "number",
+   "image": "assets/images/practice/e03_q12.webp",
+   "w": 1100,
+   "h": 188,
+   "type": "number",
+   "answer": 501
+  },
+  {
+   "id": "timo2_nr2026_e03_q13",
+   "exam": 3,
+   "no": 13,
+   "part": "number",
+   "image": "assets/images/practice/e03_q13.webp",
+   "w": 1100,
+   "h": 240,
+   "type": "number",
+   "answer": 92
+  },
+  {
+   "id": "timo2_nr2026_e03_q14",
+   "exam": 3,
+   "no": 14,
+   "part": "number",
+   "image": "assets/images/practice/e03_q14.webp",
+   "w": 1100,
+   "h": 205,
+   "type": "choice",
+   "options": [
+    "Odd",
+    "Even"
+   ],
+   "answer": "Odd"
+  },
+  {
+   "id": "timo2_nr2026_e03_q15",
+   "exam": 3,
+   "no": 15,
+   "part": "number",
+   "image": "assets/images/practice/e03_q15.webp",
+   "w": 1100,
+   "h": 248,
+   "type": "signs",
+   "answer": [
+    "+",
+    "-",
+    "+"
+   ],
+   "display": "15 + 13 − 11 + 7 = 24"
+  },
+  {
+   "id": "timo2_nr2026_e03_q16",
+   "exam": 3,
+   "no": 16,
+   "part": "geo",
+   "image": "assets/images/practice/e03_q16.webp",
+   "w": 1100,
+   "h": 118,
+   "type": "number",
+   "answer": 34
+  },
+  {
+   "id": "timo2_nr2026_e03_q17",
+   "exam": 3,
+   "no": 17,
+   "part": "geo",
+   "image": "assets/images/practice/e03_q17.webp",
+   "w": 1100,
+   "h": 510,
+   "type": "number",
+   "answer": 16
+  },
+  {
+   "id": "timo2_nr2026_e03_q18",
+   "exam": 3,
+   "no": 18,
+   "part": "geo",
+   "image": "assets/images/practice/e03_q18.webp",
+   "w": 1100,
+   "h": 550,
+   "type": "number",
+   "answer": 10
+  },
+  {
+   "id": "timo2_nr2026_e03_q19",
+   "exam": 3,
+   "no": 19,
+   "part": "geo",
+   "image": "assets/images/practice/e03_q19.webp",
+   "w": 1100,
+   "h": 254,
+   "type": "choice",
+   "options": [
+    "Square",
+    "Circle",
+    "Triangle",
+    "Music note"
+   ],
+   "answer": "Square"
+  },
+  {
+   "id": "timo2_nr2026_e03_q20",
+   "exam": 3,
+   "no": 20,
+   "part": "geo",
+   "image": "assets/images/practice/e03_q20.webp",
+   "w": 1100,
+   "h": 723,
+   "type": "number",
+   "answer": 7
+  },
+  {
+   "id": "timo2_nr2026_e03_q21",
+   "exam": 3,
+   "no": 21,
+   "part": "comb",
+   "image": "assets/images/practice/e03_q21.webp",
+   "w": 1100,
+   "h": 229,
+   "type": "number",
+   "answer": 31
+  },
+  {
+   "id": "timo2_nr2026_e03_q22",
+   "exam": 3,
+   "no": 22,
+   "part": "comb",
+   "image": "assets/images/practice/e03_q22.webp",
+   "w": 1100,
+   "h": 228,
+   "type": "number",
+   "answer": 546
+  },
+  {
+   "id": "timo2_nr2026_e03_q23",
+   "exam": 3,
+   "no": 23,
+   "part": "comb",
+   "image": "assets/images/practice/e03_q23.webp",
+   "w": 1100,
+   "h": 149,
+   "type": "number",
+   "answer": 81
+  },
+  {
+   "id": "timo2_nr2026_e03_q24",
+   "exam": 3,
+   "no": 24,
+   "part": "comb",
+   "image": "assets/images/practice/e03_q24.webp",
+   "w": 1100,
+   "h": 149,
+   "type": "number",
+   "answer": 3
+  },
+  {
+   "id": "timo2_nr2026_e03_q25",
+   "exam": 3,
+   "no": 25,
+   "part": "comb",
+   "image": "assets/images/practice/e03_q25.webp",
+   "w": 1100,
+   "h": 268,
+   "type": "number",
+   "answer": 12
+  },
+  {
+   "id": "timo2_nr2026_e07_q01",
+   "exam": 7,
+   "no": 1,
+   "part": "logic",
+   "image": "assets/images/practice/e07_q01.webp",
+   "w": 1100,
+   "h": 215,
+   "type": "number",
+   "answer": 49
+  },
+  {
+   "id": "timo2_nr2026_e07_q02",
+   "exam": 7,
+   "no": 2,
+   "part": "logic",
+   "image": "assets/images/practice/e07_q02.webp",
+   "w": 1100,
+   "h": 246,
+   "type": "letter",
+   "answer": "I"
+  },
+  {
+   "id": "timo2_nr2026_e07_q03",
+   "exam": 7,
+   "no": 3,
+   "part": "logic",
+   "image": "assets/images/practice/e07_q03.webp",
+   "w": 1100,
+   "h": 168,
+   "type": "number",
+   "answer": 62
+  },
+  {
+   "id": "timo2_nr2026_e07_q04",
+   "exam": 7,
+   "no": 4,
+   "part": "logic",
+   "image": "assets/images/practice/e07_q04.webp",
+   "w": 1100,
+   "h": 168,
+   "type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ],
+   "answer": "Tuesday"
+  },
+  {
+   "id": "timo2_nr2026_e07_q05",
+   "exam": 7,
+   "no": 5,
+   "part": "logic",
+   "image": "assets/images/practice/e07_q05.webp",
+   "w": 1100,
+   "h": 623,
+   "type": "number",
+   "answer": 25
+  },
+  {
+   "id": "timo2_nr2026_e07_q06",
+   "exam": 7,
+   "no": 6,
+   "part": "arith",
+   "image": "assets/images/practice/e07_q06.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 31
+  },
+  {
+   "id": "timo2_nr2026_e07_q07",
+   "exam": 7,
+   "no": 7,
+   "part": "arith",
+   "image": "assets/images/practice/e07_q07.webp",
+   "w": 1100,
+   "h": 108,
+   "type": "number",
+   "answer": 560
+  },
+  {
+   "id": "timo2_nr2026_e07_q08",
+   "exam": 7,
+   "no": 8,
+   "part": "arith",
+   "image": "assets/images/practice/e07_q08.webp",
+   "w": 1100,
+   "h": 169,
+   "type": "number",
+   "answer": 112
+  },
+  {
+   "id": "timo2_nr2026_e07_q09",
+   "exam": 7,
+   "no": 9,
+   "part": "arith",
+   "image": "assets/images/practice/e07_q09.webp",
+   "w": 1100,
+   "h": 118,
+   "type": "number",
+   "answer": 210
+  },
+  {
+   "id": "timo2_nr2026_e07_q10",
+   "exam": 7,
+   "no": 10,
+   "part": "arith",
+   "image": "assets/images/practice/e07_q10.webp",
+   "w": 1100,
+   "h": 524,
+   "type": "number",
+   "answer": 17
+  },
+  {
+   "id": "timo2_nr2026_e07_q11",
+   "exam": 7,
+   "no": 11,
+   "part": "number",
+   "image": "assets/images/practice/e07_q11.webp",
+   "w": 1100,
+   "h": 188,
+   "type": "number",
+   "answer": 598
+  },
+  {
+   "id": "timo2_nr2026_e07_q12",
+   "exam": 7,
+   "no": 12,
+   "part": "number",
+   "image": "assets/images/practice/e07_q12.webp",
+   "w": 1100,
+   "h": 205,
+   "type": "choice",
+   "options": [
+    "Odd",
+    "Even"
+   ],
+   "answer": "Odd"
+  },
+  {
+   "id": "timo2_nr2026_e07_q13",
+   "exam": 7,
+   "no": 13,
+   "part": "number",
+   "image": "assets/images/practice/e07_q13.webp",
+   "w": 1100,
+   "h": 240,
+   "type": "number",
+   "answer": 215
+  },
+  {
+   "id": "timo2_nr2026_e07_q14",
+   "exam": 7,
+   "no": 14,
+   "part": "number",
+   "image": "assets/images/practice/e07_q14.webp",
+   "w": 1100,
+   "h": 188,
+   "type": "number",
+   "answer": 37
+  },
+  {
+   "id": "timo2_nr2026_e07_q15",
+   "exam": 7,
+   "no": 15,
+   "part": "number",
+   "image": "assets/images/practice/e07_q15.webp",
+   "w": 1100,
+   "h": 248,
+   "type": "signs",
+   "answer": [
+    "+",
+    "-",
+    "+"
+   ],
+   "display": "14 + 11 − 8 + 6 = 23"
+  },
+  {
+   "id": "timo2_nr2026_e07_q16",
+   "exam": 7,
+   "no": 16,
+   "part": "geo",
+   "image": "assets/images/practice/e07_q16.webp",
+   "w": 1100,
+   "h": 119,
+   "type": "number",
+   "answer": 34
+  },
+  {
+   "id": "timo2_nr2026_e07_q17",
+   "exam": 7,
+   "no": 17,
+   "part": "geo",
+   "image": "assets/images/practice/e07_q17.webp",
+   "w": 1100,
+   "h": 426,
+   "type": "number",
+   "answer": 12
+  },
+  {
+   "id": "timo2_nr2026_e07_q18",
+   "exam": 7,
+   "no": 18,
+   "part": "geo",
+   "image": "assets/images/practice/e07_q18.webp",
+   "w": 1100,
+   "h": 591,
+   "type": "number",
+   "answer": 8
+  },
+  {
+   "id": "timo2_nr2026_e07_q19",
+   "exam": 7,
+   "no": 19,
+   "part": "geo",
+   "image": "assets/images/practice/e07_q19.webp",
+   "w": 1100,
+   "h": 430,
+   "type": "number",
+   "answer": 9
+  },
+  {
+   "id": "timo2_nr2026_e07_q20",
+   "exam": 7,
+   "no": 20,
+   "part": "geo",
+   "image": "assets/images/practice/e07_q20.webp",
+   "w": 1100,
+   "h": 342,
+   "type": "choice",
+   "options": [
+    "Square",
+    "Black circle",
+    "White circle"
+   ],
+   "answer": "Square"
+  },
+  {
+   "id": "timo2_nr2026_e07_q21",
+   "exam": 7,
+   "no": 21,
+   "part": "comb",
+   "image": "assets/images/practice/e07_q21.webp",
+   "w": 1100,
+   "h": 268,
+   "type": "number",
+   "answer": 24
+  },
+  {
+   "id": "timo2_nr2026_e07_q22",
+   "exam": 7,
+   "no": 22,
+   "part": "comb",
+   "image": "assets/images/practice/e07_q22.webp",
+   "w": 1100,
+   "h": 229,
+   "type": "number",
+   "answer": 827
+  },
+  {
+   "id": "timo2_nr2026_e07_q23",
+   "exam": 7,
+   "no": 23,
+   "part": "comb",
+   "image": "assets/images/practice/e07_q23.webp",
+   "w": 1100,
+   "h": 148,
+   "type": "number",
+   "answer": 3
+  },
+  {
+   "id": "timo2_nr2026_e07_q24",
+   "exam": 7,
+   "no": 24,
+   "part": "comb",
+   "image": "assets/images/practice/e07_q24.webp",
+   "w": 1100,
+   "h": 149,
+   "type": "number",
+   "answer": 81
+  },
+  {
+   "id": "timo2_nr2026_e07_q25",
+   "exam": 7,
+   "no": 25,
+   "part": "comb",
+   "image": "assets/images/practice/e07_q25.webp",
+   "w": 1100,
+   "h": 186,
+   "type": "number",
+   "answer": 15
+  },
+  {
+   "id": "timo2_nr2026_e13_q01",
+   "exam": 13,
+   "no": 1,
+   "part": "logic",
+   "image": "assets/images/practice/e13_q01.webp",
+   "w": 1100,
+   "h": 215,
+   "type": "number",
+   "answer": 22
+  },
+  {
+   "id": "timo2_nr2026_e13_q02",
+   "exam": 13,
+   "no": 2,
+   "part": "logic",
+   "image": "assets/images/practice/e13_q02.webp",
+   "w": 1100,
+   "h": 225,
+   "type": "letter",
+   "answer": "H"
+  },
+  {
+   "id": "timo2_nr2026_e13_q03",
+   "exam": 13,
+   "no": 3,
+   "part": "logic",
+   "image": "assets/images/practice/e13_q03.webp",
+   "w": 1100,
+   "h": 256,
+   "type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ],
+   "answer": "Sunday"
+  },
+  {
+   "id": "timo2_nr2026_e13_q04",
+   "exam": 13,
+   "no": 4,
+   "part": "logic",
+   "image": "assets/images/practice/e13_q04.webp",
+   "w": 1100,
+   "h": 476,
+   "type": "number",
+   "answer": 56
+  },
+  {
+   "id": "timo2_nr2026_e13_q05",
+   "exam": 13,
+   "no": 5,
+   "part": "logic",
+   "image": "assets/images/practice/e13_q05.webp",
+   "w": 1100,
+   "h": 400,
+   "type": "number",
+   "answer": 92
+  },
+  {
+   "id": "timo2_nr2026_e13_q06",
+   "exam": 13,
+   "no": 6,
+   "part": "arith",
+   "image": "assets/images/practice/e13_q06.webp",
+   "w": 1100,
+   "h": 178,
+   "type": "number",
+   "answer": 44
+  },
+  {
+   "id": "timo2_nr2026_e13_q07",
+   "exam": 13,
+   "no": 7,
+   "part": "arith",
+   "image": "assets/images/practice/e13_q07.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 198
+  },
+  {
+   "id": "timo2_nr2026_e13_q08",
+   "exam": 13,
+   "no": 8,
+   "part": "arith",
+   "image": "assets/images/practice/e13_q08.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 220
+  },
+  {
+   "id": "timo2_nr2026_e13_q09",
+   "exam": 13,
+   "no": 9,
+   "part": "arith",
+   "image": "assets/images/practice/e13_q09.webp",
+   "w": 1100,
+   "h": 109,
+   "type": "number",
+   "answer": 11
+  },
+  {
+   "id": "timo2_nr2026_e13_q10",
+   "exam": 13,
+   "no": 10,
+   "part": "arith",
+   "image": "assets/images/practice/e13_q10.webp",
+   "w": 1100,
+   "h": 583,
+   "type": "number",
+   "answer": 1
+  },
+  {
+   "id": "timo2_nr2026_e13_q11",
+   "exam": 13,
+   "no": 11,
+   "part": "number",
+   "image": "assets/images/practice/e13_q11.webp",
+   "w": 1100,
+   "h": 239,
+   "type": "number",
+   "answer": 77
+  },
+  {
+   "id": "timo2_nr2026_e13_q12",
+   "exam": 13,
+   "no": 12,
+   "part": "number",
+   "image": "assets/images/practice/e13_q12.webp",
+   "w": 1100,
+   "h": 219,
+   "type": "number",
+   "answer": 12
+  },
+  {
+   "id": "timo2_nr2026_e13_q13",
+   "exam": 13,
+   "no": 13,
+   "part": "number",
+   "image": "assets/images/practice/e13_q13.webp",
+   "w": 1100,
+   "h": 303,
+   "type": "choice",
+   "options": [
+    "Odd",
+    "Even"
+   ],
+   "answer": "Odd"
+  },
+  {
+   "id": "timo2_nr2026_e13_q14",
+   "exam": 13,
+   "no": 14,
+   "part": "number",
+   "image": "assets/images/practice/e13_q14.webp",
+   "w": 1100,
+   "h": 248,
+   "type": "signs",
+   "answer": [
+    "+",
+    "-",
+    "+"
+   ],
+   "display": "13 + 12 − 10 + 5 = 20"
+  },
+  {
+   "id": "timo2_nr2026_e13_q15",
+   "exam": 13,
+   "no": 15,
+   "part": "number",
+   "image": "assets/images/practice/e13_q15.webp",
+   "w": 1100,
+   "h": 229,
+   "type": "number",
+   "answer": 64
+  },
+  {
+   "id": "timo2_nr2026_e13_q16",
+   "exam": 13,
+   "no": 16,
+   "part": "geo",
+   "image": "assets/images/practice/e13_q16.webp",
+   "w": 1100,
+   "h": 638,
+   "type": "number",
+   "answer": 23
+  },
+  {
+   "id": "timo2_nr2026_e13_q17",
+   "exam": 13,
+   "no": 17,
+   "part": "geo",
+   "image": "assets/images/practice/e13_q17.webp",
+   "w": 1100,
+   "h": 702,
+   "type": "number",
+   "answer": 16
+  },
+  {
+   "id": "timo2_nr2026_e13_q18",
+   "exam": 13,
+   "no": 18,
+   "part": "geo",
+   "image": "assets/images/practice/e13_q18.webp",
+   "w": 1100,
+   "h": 119,
+   "type": "number",
+   "answer": 36
+  },
+  {
+   "id": "timo2_nr2026_e13_q19",
+   "exam": 13,
+   "no": 19,
+   "part": "geo",
+   "image": "assets/images/practice/e13_q19.webp",
+   "w": 1100,
+   "h": 499,
+   "type": "number",
+   "answer": 20
+  },
+  {
+   "id": "timo2_nr2026_e13_q20",
+   "exam": 13,
+   "no": 20,
+   "part": "geo",
+   "image": "assets/images/practice/e13_q20.webp",
+   "w": 1100,
+   "h": 564,
+   "type": "number",
+   "answer": 10
+  },
+  {
+   "id": "timo2_nr2026_e13_q21",
+   "exam": 13,
+   "no": 21,
+   "part": "comb",
+   "image": "assets/images/practice/e13_q21.webp",
+   "w": 1100,
+   "h": 188,
+   "type": "number",
+   "answer": 12
+  },
+  {
+   "id": "timo2_nr2026_e13_q22",
+   "exam": 13,
+   "no": 22,
+   "part": "comb",
+   "image": "assets/images/practice/e13_q22.webp",
+   "w": 1100,
+   "h": 188,
+   "type": "number",
+   "answer": 12
+  },
+  {
+   "id": "timo2_nr2026_e13_q23",
+   "exam": 13,
+   "no": 23,
+   "part": "comb",
+   "image": "assets/images/practice/e13_q23.webp",
+   "w": 1100,
+   "h": 254,
+   "type": "number",
+   "answer": 3
+  },
+  {
+   "id": "timo2_nr2026_e13_q24",
+   "exam": 13,
+   "no": 24,
+   "part": "comb",
+   "image": "assets/images/practice/e13_q24.webp",
+   "w": 1100,
+   "h": 228,
+   "type": "number",
+   "answer": 240
+  },
+  {
+   "id": "timo2_nr2026_e13_q25",
+   "exam": 13,
+   "no": 25,
+   "part": "comb",
+   "image": "assets/images/practice/e13_q25.webp",
+   "w": 1100,
+   "h": 148,
+   "type": "number",
+   "answer": 3
+  }
+ ]
+}

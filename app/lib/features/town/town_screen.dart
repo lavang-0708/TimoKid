@@ -12,6 +12,7 @@ import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/test_build_badge.dart';
 import '../arena/arena_lobby_screen.dart';
 import '../leaderboard/hall_of_fame_config.dart';
+import '../practice/practice_screen.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../building/building_screen.dart';
 import '../character/character_bounce.dart';
@@ -329,6 +330,18 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                             _tap();
                             await showQuestBoardDialog(context);
                             if (mounted) _refresh();
+                          },
+                        ),
+                        const SizedBox(height: 4),
+                        GameRoundButton(
+                          key: const Key('town-practice-button'),
+                          icon: Icons.menu_book_rounded,
+                          color: const Color(0xFF8E6BBF),
+                          label: 'Ôn luyện',
+                          tooltip: 'Ôn luyện',
+                          onPressed: () {
+                            _tap();
+                            context.go(PracticeScreen.route);
                           },
                         ),
                         const SizedBox(height: 4),
