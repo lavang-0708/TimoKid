@@ -5425,3 +5425,14 @@ semi 0 · magenta r1 0 · vivid 0 · bright-rim 0 · fringe hồng nhạt mép 0
 > Lưu ý: ảnh `preview.webp` trong thư mục làm việc gồm cả 2 icon cũ (classsize/weekday). Bản vẽ lại có ảnh xem trước riêng `preview_redraw.webp` + `zoom_inspect.webp` trong `lot17/work/forms_B2_logic/redraw/`, đã soi 3× trên nền tối. Vẽ lại bằng `cut_redraw.py`: 1 tấm 1600×1600 nền magenta, cắt như `process.py`, fit cạnh dài 384 px.
 
 **Trạng thái: đã đẩy 20 file `.b64` + mục doc này (18 file + 2 icon vẽ lại đè tên) — chờ Claude decode thành `app/assets/images/stickers/sticker_base_logic.webp` và 19 `form_logic_*.webp`.**
+
+## Đài vinh danh (29/11)
+
+| File | Khung / bbox | Đích trong app |
+|---|---|---|
+| ui_icon_leaderboard.webp | 256×256, cùng bộ ui_icon_room/shop/town | `app/assets/images/ui/ui_icon_leaderboard.webp` (nút Vinh danh, `leaderboardIconAsset`) |
+| hall_of_fame_bg.webp | 1600×900 RGB đục, giữa + phải để trống cho bục/danh sách | `app/assets/images/backgrounds/hall_of_fame_bg.webp` (nền màn Bảng vinh danh, cờ `hallOfFameScreenArtReady = true`) |
+| hall_of_fame_building.webp | 1024×640 trong suốt, bbox 186, 839, 42, 601, chân bục y≈600 | `app/assets/images/town/hall_of_fame_building.webp` (công trình trên bản đồ; phần có hình khớp khung (1335, 95, 261, 224) của khung 1600×900, tỉ lệ 261/653; CHỜ nền town_v3 mới, cờ `hallOfFameArtReady = false`) |
+
+Đấu trường đặt lại 29/11 (họa sĩ đo chỗ cũ đè đường ~3000 px): khung cả ảnh
+`arena_building.webp` → (1248, 542, 307, 192), tỉ lệ 0,30, chân bục (1402, 722).

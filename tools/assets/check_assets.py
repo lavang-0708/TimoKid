@@ -16,7 +16,8 @@ Script kiểm tra:
   - file trạng thái ``planned`` chưa được có mặt (có rồi thì đổi
     status thành ``ready``);
   - mọi file hình trong ``app/assets/images/`` đều phải có dòng
-    manifest tương ứng (trừ thư mục ``_incoming/``).
+    manifest tương ứng (trừ thư mục ``_incoming/`` và ``practice/``,
+    ảnh đề Ôn luyện cắt thẳng từ PDF).
 
 Cách dùng:
     python3 tools/assets/check_assets.py [--root <gốc repo>]
@@ -528,6 +529,9 @@ class Checker:
                     continue
                 rel = path.relative_to(self.root).as_posix()
                 if "_incoming/" in rel:
+                    continue
+                # Ảnh đề Ôn luyện: nội dung đề thật, không có hợp đồng khung.
+                if "app/assets/images/practice/" in rel:
                     continue
                 if rel not in seen_files:
                     self.fail(

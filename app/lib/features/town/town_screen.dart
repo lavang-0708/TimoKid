@@ -12,6 +12,7 @@ import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/test_build_badge.dart';
 import '../arena/arena_lobby_screen.dart';
 import '../leaderboard/hall_of_fame_config.dart';
+import '../practice/practice_screen.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../building/building_screen.dart';
 import '../character/character_bounce.dart';
@@ -206,6 +207,10 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                 _tap();
                 context.go(ArenaLobbyScreen.route);
               },
+              onHallOfFameTap: () {
+                _tap();
+                context.go(LeaderboardScreen.route);
+              },
               homeName: profile?.name ?? '',
               showFountain: _mastered >= UnlockConfig.townDecorThreshold,
             ),
@@ -265,57 +270,92 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                     // Chỉ số dồn sang phải để không che Lâu đài ở góc trái.
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: GameHudBar(
-                          children: [
-                            if (profile != null && _hasTitle)
-                              const Flexible(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 4),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: TitleChip(fontSize: 10),
-                                  ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GameRoundButton(
+                            key: const Key('town-practice-button'),
+                            icon: Icons.menu_book_rounded,
+                            color: const Color(0xFF8E6BBF),
+                            label: 'Ôn luyện',
+                            tooltip: 'Ôn luyện',
+                            onPressed: () {
+                              _tap();
+                              context.go(PracticeScreen.route);
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          const SettingsHudButton(key: Key('settings-button')),
+                          const SizedBox(width: 8),
+                          // Thanh chỉ số co lại (tối đa 29% bề ngang) để hai nút
+                          // bên trái nó không che tâm Lâu đài ở màn nhỏ.
+                          Flexible(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth:
+                                    MediaQuery.sizeOf(context).width * 0.29,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: GameHudBar(
+                                  children: [
+                                    if (profile != null && _hasTitle)
+                                      const Flexible(
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: TitleChip(fontSize: 10),
+                                          ),
+                                        ),
+                                      ),
+                                    GameStat(
+                                      icon: Icons.monetization_on_rounded,
+                                      image: '$uiArt/ui_coin.webp',
+                                      color: const Color(0xFFF5B83D),
+                                      text: '$_xu',
+                                      textKey: const Key('town-xu-balance'),
+                                    ),
+                                    GameStat(
+                                      icon: Icons.diamond_rounded,
+                                      image: '$uiArt/ui_gem.webp',
+                                      color: const Color(0xFFA07BE0),
+                                      text: '$_gems',
+                                      textKey: const Key('town-gem-balance'),
+                                    ),
+                                    GameStat(
+                                      icon: Icons.star_rounded,
+                                      image: '$uiArt/ui_star.webp',
+                                      color: const Color(0xFFFFC94D),
+                                      text: '$done/$total',
+                                      textKey: const Key('town-progress-text'),
+                                    ),
+                                    SizedBox(
+                                      width: 56,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: LinearProgressIndicator(
+                                          key: const Key('town-progress-bar'),
+                                          value: done / total,
+                                          minHeight: 8,
+                                          backgroundColor: const Color(
+                                            0x55FFFFFF,
+                                          ),
+                                          color: const Color(0xFFFFC94D),
+                                        ),
+                                      ),
+                                    ),
+                                    const SyncStatusIcon(),
+                                  ],
                                 ),
                               ),
-                            GameStat(
-                              icon: Icons.monetization_on_rounded,
-                              image: '$uiArt/ui_coin.webp',
-                              color: const Color(0xFFF5B83D),
-                              text: '$_xu',
-                              textKey: const Key('town-xu-balance'),
                             ),
-                            GameStat(
-                              icon: Icons.diamond_rounded,
-                              image: '$uiArt/ui_gem.webp',
-                              color: const Color(0xFFA07BE0),
-                              text: '$_gems',
-                              textKey: const Key('town-gem-balance'),
-                            ),
-                            GameStat(
-                              icon: Icons.star_rounded,
-                              image: '$uiArt/ui_star.webp',
-                              color: const Color(0xFFFFC94D),
-                              text: '$done/$total',
-                              textKey: const Key('town-progress-text'),
-                            ),
-                            SizedBox(
-                              width: 56,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  key: const Key('town-progress-bar'),
-                                  value: done / total,
-                                  minHeight: 8,
-                                  backgroundColor: const Color(0x55FFFFFF),
-                                  color: const Color(0xFFFFC94D),
-                                ),
-                              ),
-                            ),
-                            const SyncStatusIcon(),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -331,8 +371,6 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                             if (mounted) _refresh();
                           },
                         ),
-                        const SizedBox(height: 4),
-                        const SettingsHudButton(key: Key('settings-button')),
                       ],
                     ),
                   ],

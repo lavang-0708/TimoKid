@@ -11557,6 +11557,51 @@
       "status": "ready",
       "name_vi": "Đế sticker trống mảng Con số",
       "source": "Muse lô 17 (28/11)"
+    },
+    {
+      "id": "ui_icon_leaderboard",
+      "file": "app/assets/images/ui/ui_icon_leaderboard.webp",
+      "kind": "ui",
+      "form": "any",
+      "layer": null,
+      "recolorable": false,
+      "line": false,
+      "set": null,
+      "price_xu": null,
+      "price_gem": null,
+      "status": "ready",
+      "name_vi": "Nút Vinh danh",
+      "source": "Họa sĩ vẽ 29/11 (Đài vinh danh)"
+    },
+    {
+      "id": "hall_of_fame_bg",
+      "file": "app/assets/images/backgrounds/hall_of_fame_bg.webp",
+      "kind": "background",
+      "form": "any",
+      "layer": null,
+      "recolorable": false,
+      "line": false,
+      "set": null,
+      "price_xu": null,
+      "price_gem": null,
+      "status": "ready",
+      "name_vi": "Nền màn Bảng vinh danh",
+      "source": "Họa sĩ vẽ 29/11 (Đài vinh danh)"
+    },
+    {
+      "id": "hall_of_fame_building",
+      "file": "app/assets/images/town/hall_of_fame_building.webp",
+      "kind": "town_building",
+      "form": "any",
+      "layer": null,
+      "recolorable": false,
+      "line": false,
+      "set": null,
+      "price_xu": null,
+      "price_gem": null,
+      "status": "ready",
+      "name_vi": "Đài vinh danh",
+      "source": "Họa sĩ vẽ 29/11 (Đài vinh danh)"
     }
   ]
 }

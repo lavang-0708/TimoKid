@@ -210,26 +210,49 @@ bool arenaMedalAtLeast(ArenaMedal a, ArenaMedal b) => a.index <= b.index;
 
 /// Khung bản đồ Thị trấn (1600x900): vị trí khu Đấu trường.
 ///
-/// Khu đất có ao ở góc dưới phải, chưa có công trình nào. Hình chữ nhật
-/// là cả khung ảnh `arena_building.webp` (1024x640, phần có hình
-/// x 122–903, y 42–601) thu còn tỉ lệ 0,365: tòa rộng ~285 px khung,
-/// đáy tòa ở y 755, mép phải tòa ~1520 để màn 16:10 (cắt hai bên)
-/// vẫn thấy trọn. Đã ghép thử trên `town_v3.webp` (22/11).
-const double arenaTownLeft = 1190;
-const double arenaTownTop = 536;
-const double arenaTownWidth = 374;
-const double arenaTownHeight = 234;
+/// Hình chữ nhật là cả khung ảnh `arena_building.webp` (1024x640, phần
+/// có hình x 122–902, y 42–600) thu còn tỉ lệ 0,30: khung (1248, 542,
+/// 307, 192), chân bục ở (1402, 722). Họa sĩ đo lại 29/11: chỗ cũ (tỉ
+/// lệ 0,365) đè lên đường ~3000 px.
+const double arenaTownLeft = 1248;
+const double arenaTownTop = 542;
+const double arenaTownWidth = 307;
+const double arenaTownHeight = 192;
+
+/// Mép trái/phải phần có hình (alpha > 128) của `arena_building.webp` trên
+/// khung thị trấn, đo theo hàng (y, trái, phải) px; để test kiểm tòa nằm
+/// trong [arenaTownLot].
+const List<(double, double, double)> arenaTownArtRows = [
+  (566, 1370, 1485),
+  (578, 1339, 1506),
+  (590, 1313, 1510),
+  (602, 1305, 1516),
+  (614, 1294, 1516),
+  (626, 1288, 1518),
+  (638, 1287, 1517),
+  (650, 1286, 1518),
+  (662, 1287, 1515),
+  (674, 1286, 1505),
+  (686, 1287, 1493),
+  (698, 1292, 1475),
+  (710, 1322, 1437),
+  (722, 1352, 1357),
+];
 
 /// Vùng bấm Đấu trường: đa giác ôm lô đất có ao ở góc dưới phải (px
 /// khung 1600x900), không lấn ra mặt đường bên trái lô.
 const List<Offset> arenaTownLot = [
-  Offset(1187, 650),
-  Offset(1450, 500),
+  Offset(1275, 650),
+  Offset(1305, 585),
+  Offset(1365, 556),
+  Offset(1450, 515),
   Offset(1600, 450),
   Offset(1600, 840),
   Offset(1500, 840),
+  Offset(1350, 735),
+  Offset(1280, 710),
 ];
 
 /// Điểm đặt biển "Đấu trường" (tâm đáy biển, khung 1600x900).
-const double arenaTownSignX = 1437;
-const double arenaTownSignY = 668;
+const double arenaTownSignX = 1402;
+const double arenaTownSignY = 690;
