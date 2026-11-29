@@ -10,7 +10,7 @@ const bool hallOfFameScreenArtReady = true;
 /// Công trình Đài vinh danh trên bản đồ Thị trấn. CHỜ nền `town_v3.webp` mới
 /// (họa sĩ đang vẽ lại, ô đất vòng quay ở góc trên phải); khi nền về thì đổi
 /// thành `true`. Mã vẽ + vùng bấm đã viết đủ, chỉ bị cờ này tắt.
-const bool hallOfFameArtReady = false;
+const bool hallOfFameArtReady = true;
 
 /// Ảnh nền màn Bảng vinh danh (1600x900), chỉ dùng khi
 /// [hallOfFameScreenArtReady].
