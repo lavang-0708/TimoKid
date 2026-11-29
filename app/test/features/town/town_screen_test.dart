@@ -330,11 +330,46 @@ void main() {
 
   testWidgets('nút Vinh danh ở HUD mở Bảng vinh danh', (tester) async {
     await pumpTown(tester);
-    expect(find.text('Vinh danh'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('town-leaderboard-button')),
+        matching: find.text('Vinh danh'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('town-leaderboard-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('leaderboard-stub')), findsOneWidget);
   });
+
+  for (final size in const [
+    Size(608, 248),
+    Size(640, 320),
+    Size(800, 360),
+    Size(1280, 800),
+  ]) {
+    testWidgets('HUD $size: Ôn luyện + Cài đặt ở hàng trên, trái chỉ số, '
+        'góc phải dưới Nhiệm vụ để trống', (tester) async {
+      await pumpTown(tester, size: size);
+      final quest = tester.getRect(find.byKey(const Key('town-quest-button')));
+      final practice = tester.getRect(
+        find.byKey(const Key('town-practice-button')),
+      );
+      final gear = tester.getRect(find.byKey(const Key('settings-button')));
+      final xu = tester.getRect(find.byKey(const Key('town-xu-balance')));
+      expect(practice.top, lessThan(quest.bottom));
+      expect(gear.top, lessThan(quest.bottom));
+      expect(practice.right, lessThanOrEqualTo(gear.left));
+      expect(gear.right, lessThanOrEqualTo(xu.left));
+      expect(xu.right, lessThanOrEqualTo(quest.left));
+      expect(quest.right, closeTo(size.width - 8, 1));
+      // Dưới nút Nhiệm vụ (cột phải) không còn nút HUD nào.
+      for (final r in [practice, gear]) {
+        expect(r.left, lessThan(quest.left));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('nút Ôn luyện ở HUD mở màn Ôn luyện', (tester) async {
     await pumpTown(tester);

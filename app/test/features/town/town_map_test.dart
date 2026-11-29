@@ -198,11 +198,8 @@ void main() {
     expect(after.dy, greaterThan(before.dy));
   });
 
-  testWidgets('mặc định (cờ tắt) không có Đài vinh danh trên bản đồ', (
-    tester,
-  ) async {
-    expect(hallOfFameArtReady, isFalse);
-    await pumpMap(tester, onHallOfFameTap: () {});
+  testWidgets('cờ tắt: không có Đài vinh danh trên bản đồ', (tester) async {
+    await pumpMap(tester, onHallOfFameTap: () {}, hallOfFameArt: false);
     expect(find.byKey(const Key('town-hall-of-fame')), findsNothing);
     expect(find.byKey(const Key('town-hall-of-fame-building')), findsNothing);
     expect(find.byKey(const Key('town-hall-of-fame-sign')), findsNothing);
