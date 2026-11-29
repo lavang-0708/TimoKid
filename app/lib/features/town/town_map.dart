@@ -39,6 +39,7 @@ import '../../core/database/models.dart';
 import '../../core/widgets/game_ui.dart';
 import '../../core/widgets/press_bounce.dart';
 import '../arena/arena_config.dart';
+import '../leaderboard/hall_of_fame_config.dart';
 import '../unlocks/unlock_config.dart';
 import 'town_assets.dart';
 import 'town_roads.dart';
@@ -55,6 +56,8 @@ class TownMap extends StatefulWidget {
     required this.onAreaTap,
     required this.onRoomTap,
     this.onArenaTap,
+    this.onHallOfFameTap,
+    this.hallOfFameArt = hallOfFameArtReady,
     this.homeName = '',
     this.showFountain = false,
   });
@@ -65,6 +68,13 @@ class TownMap extends StatefulWidget {
 
   /// Bấm khu Đấu trường (T2-10); null thì không hiện khu này.
   final VoidCallback? onArenaTap;
+
+  /// Bấm Đài vinh danh (mở Bảng vinh danh); null thì không hiện công trình.
+  final VoidCallback? onHallOfFameTap;
+
+  /// Có vẽ Đài vinh danh + vùng bấm + biển không (mặc định theo cờ
+  /// [hallOfFameArtReady]; test truyền true để thử mã khi nền mới chưa về).
+  final bool hallOfFameArt;
 
   /// Tên nhân vật hiện trên nhãn nhà hồng ("Nhà của Tên"); rỗng thì "Nhà của bạn".
   final String homeName;
@@ -417,6 +427,18 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
               height: h * arenaTownHeight / townFrameHeight,
               child: Image.asset(arenaBuildingAsset, fit: BoxFit.contain),
             ),
+          // Đài vinh danh: cùng lớp với Đấu trường, sau cờ nền mới.
+          if (widget.hallOfFameArt && widget.onHallOfFameTap != null)
+            Positioned(
+              key: const Key('town-hall-of-fame-building'),
+              left: w * hallOfFameTownLeft / townFrameWidth,
+              top: h * hallOfFameTownTop / townFrameHeight,
+              width: w * hallOfFameTownWidth / townFrameWidth,
+              height: h * hallOfFameTownHeight / townFrameHeight,
+              child: IgnorePointer(
+                child: Image.asset(hallOfFameBuildingAsset, fit: BoxFit.fill),
+              ),
+            ),
           if (widget.showFountain) _fountainLayer(w, h),
           ..._dynamicLayers(w, h),
           ..._tapZones(w, h),
@@ -650,9 +672,18 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
     // mà không tràn — chữ nhỏ ở cỡ này chỉ để test, máy thật dùng
     // cỡ đầy đủ).
     final onArenaTap = widget.onArenaTap;
+    final onHallTap = widget.onHallOfFameTap;
     return [
       if (onArenaTap != null)
         zone(arenaTownLot, const Key('town-arena'), onArenaTap, w, h),
+      if (widget.hallOfFameArt && onHallTap != null)
+        zone(
+          hallOfFameTownLot,
+          const Key('town-hall-of-fame'),
+          onHallTap,
+          w,
+          h,
+        ),
       for (var i = 0; i < townAreas.length; i++)
         zone(
           townAreas[i].lot,
@@ -766,6 +797,17 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
           ),
           widget.onArenaTap!,
           const Key('town-arena-sign'),
+        ),
+      if (widget.hallOfFameArt && widget.onHallOfFameTap != null)
+        at(
+          hallOfFameTownSignAnchor,
+          GamePlaque(
+            text: 'Vinh danh',
+            scale: scale,
+            color: const Color(0xFFB98BE0),
+          ),
+          widget.onHallOfFameTap!,
+          const Key('town-hall-of-fame-sign'),
         ),
     ];
   }

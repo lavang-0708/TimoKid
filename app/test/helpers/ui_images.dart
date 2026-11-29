@@ -33,6 +33,9 @@ const List<String> uiImagePaths = <String>[
   'assets/images/ui/medal_bronze.webp',
   'assets/images/ui/medal_participant.webp',
   'assets/images/items/gem_chest.webp',
+  'assets/images/ui/ui_icon_leaderboard.webp',
+  'assets/images/backgrounds/hall_of_fame_bg.webp',
+  'assets/images/town/hall_of_fame_building.webp',
 ];
 
 /// Ảnh lô 17 (cư dân, sổ sticker, mở khóa): lấy theo thư mục để thêm ảnh

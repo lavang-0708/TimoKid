@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timokid/features/arena/arena_config.dart';
+import 'package:timokid/features/leaderboard/hall_of_fame_config.dart';
 import 'package:timokid/features/town/town_assets.dart';
 import 'package:timokid/features/town/town_map.dart' show townSignAnchors;
 import 'package:timokid/features/town/town_roads.dart';
@@ -17,6 +18,9 @@ List<List<Offset>> _townLots() => [
   for (final a in townAreas) a.lot,
   roomBuildingLot,
   arenaTownLot,
+  // Lô Đài vinh danh (chưa hiện trên bản đồ khi cờ tắt: vòng quay còn
+  // vẽ trong nền cũ), vẫn phải tránh đường.
+  hallOfFameTownLot,
 ];
 
 /// [p] cách cạnh nào của [poly] không quá [tol] px.
@@ -326,6 +330,30 @@ void main() {
       );
     });
 
+    test('Đấu trường: ảnh nằm trong ô đất, biển trên ô đất', () {
+      for (final (y, l, r) in arenaTownArtRows) {
+        for (final x in [l, r]) {
+          // Lấn vào trong 3 px để tránh sai số làm tròn.
+          final p = Offset(x + (x == l ? 3 : -3), y - 1);
+          expect(lotContains(arenaTownLot, p), isTrue, reason: 'điểm $p');
+        }
+      }
+      // Chân bục (1402, 722) và khung ảnh khớp số của họa sĩ.
+      expect(arenaTownLeft + 512 * 0.30, closeTo(1402, 1));
+      expect(arenaTownTop + 600 * 0.30, closeTo(722, 1));
+      expect(arenaTownWidth, closeTo(1024 * 0.30, 1));
+    });
+
+    test('Đài vinh danh: hộp ảnh khớp (1335, 95, 261, 224), biển trong lô', () {
+      final left = hallOfFameTownLeft + 186 * hallOfFameTownScale;
+      final top = hallOfFameTownTop + 42 * hallOfFameTownScale;
+      expect(left, closeTo(1335, 0.01));
+      expect(top, closeTo(95, 0.01));
+      expect(653 * hallOfFameTownScale, closeTo(261, 0.01));
+      expect(559 * hallOfFameTownScale, closeTo(224, 1));
+      expect(lotContains(hallOfFameTownLot, hallOfFameTownSignAnchor), isTrue);
+    });
+
     test('công trình nằm trong đúng ô đất của nó', () {
       final all = _townLots();
       expect(lotContains(all[2], const Offset(725, 165)), isTrue); // tháp
@@ -338,6 +366,9 @@ void main() {
     test('vòng quay ngựa gỗ và mặt đường không thuộc ô nào', () {
       for (final p in const [Offset(1400, 250), Offset(1150, 250)]) {
         for (final lot in _townLots()) {
+          if (lot == hallOfFameTownLot && p.dx > 1300 && p.dy < 345) {
+            continue; // vòng quay chính là lô Đài vinh danh
+          }
           expect(lotContains(lot, p), isFalse, reason: '$p');
         }
       }

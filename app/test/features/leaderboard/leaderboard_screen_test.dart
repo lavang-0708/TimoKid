@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timokid/core/sync/sync_providers.dart';
 import 'package:timokid/core/theme/app_theme.dart';
+import 'package:timokid/features/leaderboard/hall_of_fame_config.dart';
 import 'package:timokid/features/leaderboard/leaderboard_screen.dart';
 
 import 'leaderboard_fake.dart';
@@ -156,5 +159,28 @@ void main() {
     await tester.tap(find.byKey(const Key('lb-tab-arena')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  test('icon Vinh danh và ảnh Đài vinh danh có file, đúng đường dẫn', () {
+    expect(leaderboardIconAsset, 'assets/images/ui/ui_icon_leaderboard.webp');
+    for (final a in [
+      leaderboardIconAsset,
+      hallOfFameBackgroundAsset,
+      hallOfFameBuildingAsset,
+    ]) {
+      expect(File(a).existsSync(), isTrue, reason: a);
+    }
+  });
+
+  testWidgets('màn Bảng vinh danh hiện ảnh nền hall_of_fame_bg', (
+    tester,
+  ) async {
+    final api = FakeLeaderboardApi(rows)..signIn();
+    await pump(tester, api);
+    expect(hallOfFameScreenArtReady, isTrue);
+    final img = tester.widget<Image>(find.byKey(const Key('leaderboard-bg')));
+    expect((img.image as AssetImage).assetName, hallOfFameBackgroundAsset);
+    expect(img.fit, BoxFit.cover);
+    expect(find.byKey(const Key('lb-podium-1')), findsOneWidget);
   });
 }

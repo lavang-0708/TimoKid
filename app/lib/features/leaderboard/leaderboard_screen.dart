@@ -69,8 +69,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (hallOfFameArtReady)
-            Image.asset(hallOfFameBackgroundAsset, fit: BoxFit.cover),
+          if (hallOfFameScreenArtReady) ...[
+            Image.asset(
+              hallOfFameBackgroundAsset,
+              key: const Key('leaderboard-bg'),
+              fit: BoxFit.cover,
+            ),
+            // Lớp phủ kem nhạt để chữ, bục và danh sách luôn đọc được.
+            const ColoredBox(color: Color(0x33FFF6E8)),
+          ],
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),

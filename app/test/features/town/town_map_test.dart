@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:timokid/core/animation/animation_gate.dart';
 import 'package:timokid/core/database/models.dart';
 import 'package:timokid/features/arena/arena_config.dart';
+import 'package:timokid/features/leaderboard/hall_of_fame_config.dart';
 import 'package:timokid/features/town/town_assets.dart';
 import 'package:timokid/features/town/town_map.dart';
 import 'package:timokid/features/town/town_roads.dart';
@@ -46,6 +47,8 @@ void main() {
     void Function(int index)? onAreaTap,
     VoidCallback? onRoomTap,
     VoidCallback? onArenaTap,
+    VoidCallback? onHallOfFameTap,
+    bool? hallOfFameArt,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -58,6 +61,8 @@ void main() {
               onAreaTap: onAreaTap ?? (_) {},
               onRoomTap: onRoomTap ?? () {},
               onArenaTap: onArenaTap,
+              onHallOfFameTap: onHallOfFameTap,
+              hallOfFameArt: hallOfFameArt ?? hallOfFameArtReady,
             ),
           ),
         ),
@@ -191,5 +196,70 @@ void main() {
     // dịch sang phải VÀ xuống dưới vài dp.
     expect(after.dx, greaterThan(before.dx));
     expect(after.dy, greaterThan(before.dy));
+  });
+
+  testWidgets('mặc định (cờ tắt) không có Đài vinh danh trên bản đồ', (
+    tester,
+  ) async {
+    expect(hallOfFameArtReady, isFalse);
+    await pumpMap(tester, onHallOfFameTap: () {});
+    expect(find.byKey(const Key('town-hall-of-fame')), findsNothing);
+    expect(find.byKey(const Key('town-hall-of-fame-building')), findsNothing);
+    expect(find.byKey(const Key('town-hall-of-fame-sign')), findsNothing);
+  });
+
+  testWidgets('ép cờ bật: có công trình + vùng bấm + biển, bấm thì mở Bảng', (
+    tester,
+  ) async {
+    var opened = 0;
+    final tapped = <String>[];
+    await pumpMap(
+      tester,
+      hallOfFameArt: true,
+      onArenaTap: () => tapped.add('arena'),
+      onHallOfFameTap: () => opened++,
+    );
+    expect(find.byKey(const Key('town-hall-of-fame')), findsOneWidget);
+    expect(find.text('Vinh danh'), findsOneWidget);
+
+    // Phần có hình của ảnh phủ đúng (1335, 95, 261, 224) khung 1600x900.
+    final box = tester.getRect(
+      find.byKey(const Key('town-hall-of-fame-building')),
+    );
+    final k = hallOfFameTownScale / 2; // khung -> màn 800 px
+    expect(box.left + 186 * k, closeTo(1335 / 2, 0.1));
+    expect(box.top + 42 * k, closeTo(95 / 2, 0.1));
+    expect(box.width, closeTo(1024 * k, 0.1));
+
+    await tester.tapAt(toScreen(polygonCentroid(hallOfFameTownLot)));
+    await tester.pump();
+    expect(opened, 1);
+
+    await tester.tapAt(toScreen(hallOfFameTownSignAnchor));
+    await tester.pump();
+    expect(opened, 2);
+
+    // Bấm khu Đấu trường vẫn đúng chỗ, không bị Đài chặn.
+    await tester.tapAt(toScreen(polygonCentroid(arenaTownLot)));
+    await tester.pump();
+    expect(tapped, ['arena']);
+    expect(opened, 2);
+  });
+
+  testWidgets('Đấu trường: ảnh vẽ đúng khung (1248, 542, 307, 192)', (
+    tester,
+  ) async {
+    await pumpMap(tester, onArenaTap: () {});
+    final img = find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName == arenaBuildingAsset,
+    );
+    final r = tester.getRect(img);
+    expect(r.left, closeTo(1248 / 2, 0.1));
+    expect(r.top, closeTo(542 / 2, 0.1));
+    expect(r.width, closeTo(307 / 2, 0.1));
+    expect(r.height, closeTo(192 / 2, 0.1));
   });
 }

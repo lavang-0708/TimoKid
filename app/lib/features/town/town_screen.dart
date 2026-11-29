@@ -206,6 +206,10 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                 _tap();
                 context.go(ArenaLobbyScreen.route);
               },
+              onHallOfFameTap: () {
+                _tap();
+                context.go(LeaderboardScreen.route);
+              },
               homeName: profile?.name ?? '',
               showFountain: _mastered >= UnlockConfig.townDecorThreshold,
             ),
