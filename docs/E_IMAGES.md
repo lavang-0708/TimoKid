@@ -5622,7 +5622,7 @@ không số. Tổng PNG 1.405.490 B (~1,87 MB .b64).
 | hall_of_fame_building.png | 94.874 | `2502837b86ad6478ea599ec40bdef75b2dd87759c11d8592a85118c927cb1da1` | 1024×640, bbox 186, 838, 42, 600, chân y=600 → `app/assets/images/town/hall_of_fame_building.png` |
 | hall_of_fame_bg.png | 608.279 | `3dbeb55754ada46a8162579adf84217f560ad8c177baf703e60b8e0e705c16b6` | 1600×900 RGB đục, 256 màu → `app/assets/images/backgrounds/hall_of_fame_bg.png` |
 | ui_icon_leaderboard.png | 20.743 | `b800df03331045fd8d6c264075b9da21b62576e58ff74e782fb3c7accb2e86e2` | 256×256, nút tròn xanh pastel → `app/assets/images/ui/ui_icon_leaderboard.png` |
-| town_v3.png | 680.075 | `8684cc9be3ab51ee19114aa251bddd780ac7999b06ad1839a987290c8bcde605` | 1600×900, palette 256 màu → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên) |
+| town_v3.png | 648.812 | `f86ea429b5a6492155fa23dcfe3410067dd5a94d3ba6f072a575c8239772e274` | 1600×900, palette 256 màu → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên) |
 
 Toà Đài vinh danh: sảnh nhỏ kiểu đền, 6 cột kem, mái tam giác đào với
 viền tím nhạt, cúp vàng lớn trên nóc, bục 3 bậc phía trước, 6 cờ đuôi nheo
@@ -5826,6 +5826,86 @@ rào ≥15 px mọi phía có bó vỉa: dưới chân bục → đỉnh bó v�
 Phía phải mép toà nhà trùng mép bản đồ x=1600 (0 px) — theo khung art
 đã chốt, không phải lỗi. Khung bấm Đài vinh danh theo khung art mới
 **(1385, 100, 215, 185)**; khung bấm cũ (1335, 95, 261, 224) bỏ.
+
+Chưa decode (chờ Claude decode).
+
+### Lô 20 (v5) — Vẽ lại lô Đài vinh danh trên town_v3 bằng inpaint (v5, 30/11/2026)
+
+Vẽ lại lô Đài vinh danh lần nữa sau khi Claude decode v4 và giữ v3 trong app:
+v4 còn 3 lỗi — (1) sân lát là lưới ô vuông nhìn thẳng, sai phối cảnh isometric;
+(2) đường nối DỌC thẳng đứng ở x≈1368, y 150–330 + nhiều khối chữ nhật dán ghép
+(bụi cây, bồn hoa trông như cắt dán); (3) mép dưới sân lát cắt ngang vỉa hè
+(y 370–390). V5 làm lại từ town_v3 **v3** (bản đang trong app), KHÔNG lấy v4
+làm base. Phong cách v3b pastel như các lô khác, sáng trên-trái, không chữ,
+không số. Chỉ đổi trong lô, ngoài lô gần như 0 px đổi (xem dưới).
+
+| File | Byte | SHA-256 | Khung / Đích decode |
+|---|---|---|---|
+| town_v3.png | 648.812 | `f86ea429b5a6492155fa23dcfe3410067dd5a94d3ba6f072a575c8239772e274` | 1600×900, palette 256 màu (giống hệt v3/v4) → `app/assets/images/backgrounds/town_v3.webp` (ghi đè cùng tên, thay v4) |
+
+Nền mới **v5** (`town_v3.png`, từ `town_v3_new_v5.png`, 648.812 B, SHA
+`f86ea429…`) **thay thế bản v4** (680.075 B, SHA `8684cc9b…` — v4 đã đẩy lên
+nhánh nhưng CHƯA decode vào app, chỉ là bản trung gian): phương pháp **lai
+(hybrid)** — (1) **inpaint vẽ lại TRỌN lô một lần** bằng công cụ tạo ảnh, mặt
+nạ = đa giác trong bó vỉa của lô (x 1300–1600, y ~138–386, mép trên theo chân
+đồi, feather 5 px), prompt "isometric pastel 3D town plaza, diamond paving
+tiles aligned with streets, flower beds, small bushes, matches surrounding
+style" — cho cỏ có kết cấu + hoa + bụi + ghế + mép trên hoà vào chân đồi,
+không đường nối, không khối dán; (2) **gạch lát vẽ lại bằng code thành hình
+thoi 2:1** trên nền inpaint (xem dưới — model inpaint không vẽ được gạch thoi).
+**Quầy sọc hồng góc trái được model vẽ lại đúng vị trí/kiểu v3** (mái sọc
+hồng-trắng x1300–1345, y220–300) và giữ nguyên, không bị gạch thoi đè.
+
+Vì sao phải vẽ gạch bằng code: model inpaint vẽ sai gạch thoi trong **cả 5 lần
+thử** — 4 lần inpaint mới + 1 lần resume-edit trên bản tốt nhất (đều ra lưới
+ô vuông nhìn thẳng, kể cả khi prompt nhấn mạnh tối đa bằng chữ CRITICAL "grout
+lines NEVER horizontal/vertical"). Đây là giới hạn của tool, không phải do
+prompt nhẹ. Gạch thoi vẽ bằng code **KHÔNG phải "dán mảng chữ nhật"** mà brief
+cấm: gạch là lưới hình thoi vẽ từng pixel theo lattice (ô 32×16 px, đúng 2:1,
+ron ±26,565°, ron 2,1 px), palette + độ đo lấy từ vỉa hè thật trong ảnh (ô thoi
+vỉa hè v3 đo được 26,5×13 px, tỉ lệ 2,04:1; trục đường C1 26,3° / C2 −26,5°),
+mỗi ô lệch màu nhẹ (jitter ±5/kênh, màu kem/hồng nhạt/xanh nhạt/lavender/bạc
+hà/trắng ngà), shading sáng trên-trái nhẹ từng ô, feather 2–3 px ở biên — chỉ
+phủ lên vùng gạch vuông đã phát hiện trong bản inpaint (134 khối 16×10,
+21.438 px), cỏ/hoa/bụi/ghế/quầy giữ nguyên 100% pixel gốc.
+
+Kiểm bằng code trên file cuối (so v3): mặt đường xe thật **0 px đổi >10** trong
+vòng 20 px quanh trục C1/C2 (trong vòng 30 px chỉ 1 px); ngoài mặt nạ chỉ 23 px
+>10, toàn bộ là vá mảnh vụn ở mép phải (x1579–1599, y390–392). Gạch thoi đo
+được: tâm ron **25,7° / 152,3°** (vẽ 26,565°; lệch ~1° do mép mềm — vỉa hè thật
+đo cùng cách cũng ra ~24°), tỉ trọng ron chéo : ron ngang/dọc = **25,9**, đoạn
+ron ngang/dọc dài nhất trên 1 hàng/cột chỉ **5 px**. Không còn đường nối dọc
+ở x≈1368 (mean |gx| 42,5; đoạn liên tục dài nhất 10 px). Vỉa hè + bó vỉa liền
+mạch quanh lô, nhất là góc dưới-phải (nguồn vỉa hè: **bản inpaint A** — đã vẽ
+lại góc dưới-phải liền mạch; vỉa hè v4 bị loại vì gạch vuông + vẫn giữ mảnh
+vụn; town gốc bị loại vì vạch qua đường lệch vài px; town gốc chỉ dùng vá 1
+mảng mảnh vụn v3 trên mặt đường ở mép phải x1576–1599, y370–393). Vạch qua
+đường nguyên vẹn (445 px trắng, bản inpaint A 448; v3 là 533 — inpaint vẽ vạch
+hẹp hơn chút, nhìn mắt vẫn nguyên). Toà nhà ở khung art mới (1385,100,215,185):
+scale 0,3298, origin (1324,86); chân bục y=284,0; bục (x1402–1566, y274–284)
+**100% trên sân lát**; cách bó vỉa **53–103 px** (min 53). File < 700 KB
+(`.b64` 865.084 B, dưới trần 1.217.688 B). Secret-scan sạch (0 `AKID`,
+0 mẫu `AKID` + 32 ký tự) nên không mã lại. Xem trước:
+`lot20/work/v5/preview/preview_v5_with_building.png` (toàn cảnh ghép Đài),
+`preview_v5_with_building_lot.png` (zoom lô ghép Đài),
+`compare_v3_v5_lot.png` (v3/v5 cạnh nhau),
+`crop_BR_x1480-1600_y320-410_3x.png` (góc dưới-phải 3×),
+`crop_top_x1300-1600_y90-160_3x.png` (mép trên 3×).
+
+Nốt trung thực: (1) còn 2 mảng gạch vuông nhỏ xíu ở mép trái (~17×17 px tại
+x1333–1350, y225–242, sát quầy; ~16×11 px tại x1367–1383, y292–303, trên đầu
+hàng rào) — bộ phân loại khối loại ra vì lẫn pixel quầy/hàng rào; không tạo
+đường ron dài (max 5 px), nhìn 1× không thấy. (2) Mép dưới bục cách **cỏ đảo
+12 px** (không phải bó vỉa — tới bó vỉa vẫn ≥53 px). (3) Dải feather ở mép
+dưới mặt nạ (y370–378) và chỗ vá mảnh vụn hơi mềm khi zoom 3–6×; ở 1× không
+thấy. (4) Vạch qua đường hẹp hơn v3 như đã ghi ở trên (445 so với 533 px
+trắng).
+
+## Khung art mới của toà Đài vinh danh (giữ khung v4)
+
+Khung art **(1385, 100, 215, 185)**, scale 0,3298, chân bục y≈284 (như v4;
+khung cũ lô 18 (1335,95,261,224) bỏ). Khung bấm Đài vinh danh theo khung art
+mới **(1385, 100, 215, 185)**.
 
 Chưa decode (chờ Claude decode).
 
