@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/game_ui.dart';
 import '../auth/login_screen.dart';
 import '../onboarding/onboarding_service.dart';
 import '../sound/music_service.dart';
@@ -18,10 +19,25 @@ import '../sound/sound_service.dart';
 
 /// Nút bánh răng tròn (key đặt ở nơi dùng: `settings-button`).
 class SettingsHudButton extends ConsumerWidget {
-  const SettingsHudButton({super.key});
+  const SettingsHudButton({super.key, this.asRoundButton = false});
+
+  /// Dùng kiểu [GameRoundButton] có nhãn "Cài đặt" (cột trái Thị trấn).
+  final bool asRoundButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (asRoundButton) {
+      return GameRoundButton(
+        icon: Icons.settings_rounded,
+        color: AppTheme.plum,
+        label: 'Cài đặt',
+        tooltip: 'Cài đặt',
+        onPressed: () {
+          ref.read(soundServiceProvider).playSwoosh();
+          showSettingsDialog(context);
+        },
+      );
+    }
     return Tooltip(
       message: 'Cài đặt',
       child: GestureDetector(

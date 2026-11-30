@@ -344,15 +344,21 @@ void main() {
       expect(arenaTownWidth, closeTo(1024 * 0.30, 1));
     });
 
-    test('Đài vinh danh: hộp ảnh khớp (1335, 95, 261, 224), biển trong lô', () {
-      final left = hallOfFameTownLeft + 186 * hallOfFameTownScale;
-      final top = hallOfFameTownTop + 42 * hallOfFameTownScale;
-      expect(left, closeTo(1335, 0.01));
-      expect(top, closeTo(95, 0.01));
-      expect(653 * hallOfFameTownScale, closeTo(261, 0.01));
-      expect(559 * hallOfFameTownScale, closeTo(224, 1));
-      expect(lotContains(hallOfFameTownLot, hallOfFameTownSignAnchor), isTrue);
-    });
+    test(
+      'Đài vinh danh: hộp ảnh khớp (1385, 100, 215, 185), biển trong lô',
+      () {
+        final left = hallOfFameTownLeft + 186 * hallOfFameTownScale;
+        final top = hallOfFameTownTop + 42 * hallOfFameTownScale;
+        expect(left, closeTo(1385, 0.01));
+        expect(top, closeTo(100, 0.01));
+        expect(653 * hallOfFameTownScale, closeTo(215, 0.01));
+        expect(559 * hallOfFameTownScale, closeTo(185, 1));
+        expect(
+          lotContains(hallOfFameTownLot, hallOfFameTownSignAnchor),
+          isTrue,
+        );
+      },
+    );
 
     test('công trình nằm trong đúng ô đất của nó', () {
       final all = _townLots();

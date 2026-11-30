@@ -219,13 +219,13 @@ void main() {
     expect(find.byKey(const Key('town-hall-of-fame')), findsOneWidget);
     expect(find.text('Vinh danh'), findsOneWidget);
 
-    // Phần có hình của ảnh phủ đúng (1335, 95, 261, 224) khung 1600x900.
+    // Phần có hình của ảnh phủ đúng (1385, 100, 215, 185) khung 1600x900.
     final box = tester.getRect(
       find.byKey(const Key('town-hall-of-fame-building')),
     );
     final k = hallOfFameTownScale / 2; // khung -> màn 800 px
-    expect(box.left + 186 * k, closeTo(1335 / 2, 0.1));
-    expect(box.top + 42 * k, closeTo(95 / 2, 0.1));
+    expect(box.left + 186 * k, closeTo(1385 / 2, 0.1));
+    expect(box.top + 42 * k, closeTo(100 / 2, 0.1));
     expect(box.width, closeTo(1024 * k, 0.1));
 
     await tester.tapAt(toScreen(polygonCentroid(hallOfFameTownLot)));
