@@ -348,25 +348,43 @@ void main() {
     Size(800, 360),
     Size(1280, 800),
   ]) {
-    testWidgets('HUD $size: Ôn luyện + Cài đặt ở hàng trên, trái chỉ số, '
-        'góc phải dưới Nhiệm vụ để trống', (tester) async {
+    testWidgets('HUD $size: cột trái Cài đặt, Ôn luyện, Đấu trường, Vinh danh, '
+        'Sticker; hàng trên chỉ có chỉ số và Nhiệm vụ', (tester) async {
       await pumpTown(tester, size: size);
       final quest = tester.getRect(find.byKey(const Key('town-quest-button')));
-      final practice = tester.getRect(
-        find.byKey(const Key('town-practice-button')),
-      );
-      final gear = tester.getRect(find.byKey(const Key('settings-button')));
       final xu = tester.getRect(find.byKey(const Key('town-xu-balance')));
-      expect(practice.top, lessThan(quest.bottom));
-      expect(gear.top, lessThan(quest.bottom));
-      expect(practice.right, lessThanOrEqualTo(gear.left));
-      expect(gear.right, lessThanOrEqualTo(xu.left));
+      final keys = [
+        'settings-button',
+        'town-practice-button',
+        'town-arena-button',
+        'town-leaderboard-button',
+        'sticker-book-button',
+      ];
+      final rects = [for (final k in keys) tester.getRect(find.byKey(Key(k)))];
+      for (var i = 0; i < rects.length; i++) {
+        expect(rects[i].left, lessThan(80), reason: keys[i]);
+        expect(
+          rects[i].bottom,
+          lessThanOrEqualTo(size.height),
+          reason: keys[i],
+        );
+        if (i > 0) {
+          expect(rects[i].top, greaterThanOrEqualTo(rects[i - 1].bottom));
+        }
+        if (size.height >= 360) {
+          expect(rects[i].width, greaterThanOrEqualTo(40), reason: keys[i]);
+        }
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('settings-button')),
+          matching: find.text('Cài đặt'),
+        ),
+        findsOneWidget,
+      );
+      expect(xu.left, greaterThan(rects.first.right));
       expect(xu.right, lessThanOrEqualTo(quest.left));
       expect(quest.right, closeTo(size.width - 8, 1));
-      // Dưới nút Nhiệm vụ (cột phải) không còn nút HUD nào.
-      for (final r in [practice, gear]) {
-        expect(r.left, lessThan(quest.left));
-      }
       expect(tester.takeException(), isNull);
     });
   }

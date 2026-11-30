@@ -29,15 +29,15 @@ const String leaderboardIconAsset = 'assets/images/ui/ui_icon_leaderboard.webp';
 const Rect hallOfFameBuildingArt = Rect.fromLTRB(186, 42, 839, 601);
 
 /// Hình chữ nhật mà phần có hình của Đài phải phủ đúng trên khung thị trấn
-/// 1600x900 (x, y, rộng, cao): tỉ lệ 261/653 ≈ 0,40.
-const Rect hallOfFameTownArtRect = Rect.fromLTWH(1335, 95, 261, 224);
+/// 1600x900 (x, y, rộng, cao): tỉ lệ 215/653 ≈ 0,40.
+const Rect hallOfFameTownArtRect = Rect.fromLTWH(1385, 100, 215, 185);
 
 /// Tỉ lệ thu của ảnh Đài (px khung / px ảnh).
-const double hallOfFameTownScale = 261 / 653;
+const double hallOfFameTownScale = 215 / 653;
 
 /// Khung CẢ ảnh `hall_of_fame_building.webp` trên khung thị trấn (px).
-const double hallOfFameTownLeft = 1335 - 186 * hallOfFameTownScale;
-const double hallOfFameTownTop = 95 - 42 * hallOfFameTownScale;
+const double hallOfFameTownLeft = 1385 - 186 * hallOfFameTownScale;
+const double hallOfFameTownTop = 100 - 42 * hallOfFameTownScale;
 const double hallOfFameTownWidth = 1024 * hallOfFameTownScale;
 const double hallOfFameTownHeight = 640 * hallOfFameTownScale;
 
@@ -52,4 +52,4 @@ const List<Offset> hallOfFameTownLot = [
 ];
 
 /// Tâm biển "Vinh danh" (khung 1600x900).
-const Offset hallOfFameTownSignAnchor = Offset(1465, 330);
+const Offset hallOfFameTownSignAnchor = Offset(1450, 300);

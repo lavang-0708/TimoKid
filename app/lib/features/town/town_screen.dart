@@ -215,163 +215,190 @@ class _TownScreenState extends ConsumerState<TownScreen> {
               showFountain: _mastered >= UnlockConfig.townDecorThreshold,
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
+          Positioned.fill(
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+                child: Stack(
                   children: [
-                    // Cột nút tròn bên trái: Phòng, rồi Đấu trường (T2-10,
-                    // lối vào thứ hai ngoài khu trên bản đồ). Xếp dọc để
-                    // nhãn "Đấu trường" không che tâm công trình Lâu đài.
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GameRoundButton(
-                          key: const Key('town-leaderboard-button'),
-                          icon: Icons.emoji_events_rounded,
-                          image: leaderboardIconAsset,
-                          color: const Color(0xFFFFA65C),
-                          label: 'Vinh danh',
-                          tooltip: 'Bảng vinh danh',
-                          onPressed: () {
-                            _tap();
-                            context.go(LeaderboardScreen.route);
-                          },
-                        ),
-                        const SizedBox(height: 4),
-                        GameRoundButton(
-                          key: const Key('town-arena-button'),
-                          icon: Icons.emoji_events,
-                          color: const Color(0xFFF0A23B),
-                          label: 'Đấu trường',
-                          tooltip: 'Đấu trường TIMO',
-                          onPressed: () {
-                            _tap();
-                            context.go(ArenaLobbyScreen.route);
-                          },
-                        ),
-                        const SizedBox(height: 4),
-                        StickerHudButton(
-                          key: const Key('sticker-book-button'),
-                          onPressed: () async {
-                            await context.push('/stickers');
-                            if (mounted) _refresh();
-                          },
-                        ),
-                      ],
-                    ),
-                    // Chỉ số dồn sang phải để không che Lâu đài ở góc trái.
-                    const SizedBox(width: 8),
-                    Expanded(
+                    // Hàng trên: chỉ thanh chỉ số (dồn phải) và Nhiệm vụ.
+                    Align(
+                      alignment: Alignment.topCenter,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          GameRoundButton(
-                            key: const Key('town-practice-button'),
-                            icon: Icons.menu_book_rounded,
-                            color: const Color(0xFF8E6BBF),
-                            label: 'Ôn luyện',
-                            tooltip: 'Ôn luyện',
-                            onPressed: () {
-                              _tap();
-                              context.go(PracticeScreen.route);
-                            },
-                          ),
-                          const SizedBox(width: 6),
-                          const SettingsHudButton(key: Key('settings-button')),
-                          const SizedBox(width: 8),
-                          // Thanh chỉ số co lại (tối đa 29% bề ngang) để hai nút
-                          // bên trái nó không che tâm Lâu đài ở màn nhỏ.
-                          Flexible(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth:
-                                    MediaQuery.sizeOf(context).width * 0.29,
-                              ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
-                                child: GameHudBar(
-                                  children: [
-                                    if (profile != null && _hasTitle)
-                                      const Flexible(
-                                        child: Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 4,
+                          Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Thanh chỉ số co lại (tối đa 29% bề ngang) để hai nút
+                                // bên trái nó không che tâm Lâu đài ở màn nhỏ.
+                                Flexible(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth:
+                                          MediaQuery.sizeOf(context).width *
+                                          0.29,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerRight,
+                                      child: GameHudBar(
+                                        children: [
+                                          if (profile != null && _hasTitle)
+                                            const Flexible(
+                                              child: Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 4,
+                                                ),
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: TitleChip(
+                                                    fontSize: 10,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          GameStat(
+                                            icon: Icons.monetization_on_rounded,
+                                            image: '$uiArt/ui_coin.webp',
+                                            color: const Color(0xFFF5B83D),
+                                            text: '$_xu',
+                                            textKey: const Key(
+                                              'town-xu-balance',
+                                            ),
                                           ),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: TitleChip(fontSize: 10),
+                                          GameStat(
+                                            icon: Icons.diamond_rounded,
+                                            image: '$uiArt/ui_gem.webp',
+                                            color: const Color(0xFFA07BE0),
+                                            text: '$_gems',
+                                            textKey: const Key(
+                                              'town-gem-balance',
+                                            ),
                                           ),
-                                        ),
+                                          GameStat(
+                                            icon: Icons.star_rounded,
+                                            image: '$uiArt/ui_star.webp',
+                                            color: const Color(0xFFFFC94D),
+                                            text: '$done/$total',
+                                            textKey: const Key(
+                                              'town-progress-text',
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 56,
+                                            child: ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                              child: LinearProgressIndicator(
+                                                key: const Key(
+                                                  'town-progress-bar',
+                                                ),
+                                                value: done / total,
+                                                minHeight: 8,
+                                                backgroundColor: const Color(
+                                                  0x55FFFFFF,
+                                                ),
+                                                color: const Color(0xFFFFC94D),
+                                              ),
+                                            ),
+                                          ),
+                                          const SyncStatusIcon(),
+                                        ],
                                       ),
-                                    GameStat(
-                                      icon: Icons.monetization_on_rounded,
-                                      image: '$uiArt/ui_coin.webp',
-                                      color: const Color(0xFFF5B83D),
-                                      text: '$_xu',
-                                      textKey: const Key('town-xu-balance'),
                                     ),
-                                    GameStat(
-                                      icon: Icons.diamond_rounded,
-                                      image: '$uiArt/ui_gem.webp',
-                                      color: const Color(0xFFA07BE0),
-                                      text: '$_gems',
-                                      textKey: const Key('town-gem-balance'),
-                                    ),
-                                    GameStat(
-                                      icon: Icons.star_rounded,
-                                      image: '$uiArt/ui_star.webp',
-                                      color: const Color(0xFFFFC94D),
-                                      text: '$done/$total',
-                                      textKey: const Key('town-progress-text'),
-                                    ),
-                                    SizedBox(
-                                      width: 56,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(6),
-                                        child: LinearProgressIndicator(
-                                          key: const Key('town-progress-bar'),
-                                          value: done / total,
-                                          minHeight: 8,
-                                          backgroundColor: const Color(
-                                            0x55FFFFFF,
-                                          ),
-                                          color: const Color(0xFFFFC94D),
-                                        ),
-                                      ),
-                                    ),
-                                    const SyncStatusIcon(),
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              QuestHudButton(
+                                key: const Key('town-quest-button'),
+                                showDot: _questDot,
+                                onPressed: () async {
+                                  _tap();
+                                  await showQuestBoardDialog(context);
+                                  if (mounted) _refresh();
+                                },
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        QuestHudButton(
-                          key: const Key('town-quest-button'),
-                          showDot: _questDot,
-                          onPressed: () async {
-                            _tap();
-                            await showQuestBoardDialog(context);
-                            if (mounted) _refresh();
-                          },
+                    // Cột nút tròn bên trái: Cài đặt, Ôn luyện, Đấu trường,
+                    // Vinh danh, Sticker. Co theo chiều cao còn lại (giữ
+                    // nhãn) thay vì bị cắt ở màn thấp.
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topLeft,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const SettingsHudButton(
+                              key: Key('settings-button'),
+                              asRoundButton: true,
+                            ),
+                            const SizedBox(height: 4),
+                            GameRoundButton(
+                              key: const Key('town-practice-button'),
+                              icon: Icons.menu_book_rounded,
+                              color: const Color(0xFF8E6BBF),
+                              label: 'Ôn luyện',
+                              tooltip: 'Ôn luyện',
+                              onPressed: () {
+                                _tap();
+                                context.go(PracticeScreen.route);
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            GameRoundButton(
+                              key: const Key('town-arena-button'),
+                              icon: Icons.emoji_events,
+                              color: const Color(0xFFF0A23B),
+                              label: 'Đấu trường',
+                              tooltip: 'Đấu trường TIMO',
+                              onPressed: () {
+                                _tap();
+                                context.go(ArenaLobbyScreen.route);
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            const SizedBox(height: 4),
+                            GameRoundButton(
+                              key: const Key('town-leaderboard-button'),
+                              icon: Icons.emoji_events_rounded,
+                              image: leaderboardIconAsset,
+                              color: const Color(0xFFFFA65C),
+                              label: 'Vinh danh',
+                              tooltip: 'Bảng vinh danh',
+                              onPressed: () {
+                                _tap();
+                                context.go(LeaderboardScreen.route);
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            const SizedBox(height: 4),
+                            StickerHudButton(
+                              key: const Key('sticker-book-button'),
+                              onPressed: () async {
+                                await context.push('/stickers');
+                                if (mounted) _refresh();
+                              },
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),

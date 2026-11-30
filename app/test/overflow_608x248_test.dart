@@ -1174,7 +1174,11 @@ void main() {
       await tester.pumpAndSettle();
       _checkNoError(tester, 'Thị trấn 640x320');
       expect(find.byKey(const Key('town-screen')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('town-room-sign')));
+      // Cột nút trái che nửa trái của biển nhà ở màn thấp: bấm mép phải.
+      await tester.tapAt(
+        tester.getRect(find.byKey(const Key('town-room-sign'))).centerRight -
+            const Offset(6, 0),
+      );
       await tester.pumpAndSettle();
       _checkNoError(tester, 'quay lại Phòng 640x320');
       expect(find.byKey(const Key('room-screen')), findsOneWidget);

@@ -63,7 +63,13 @@ void main() {
       expect(find.byKey(const Key('sound-settings-button')), findsNothing);
       expect(find.byTooltip('Cài đặt'), findsOneWidget);
       await openSettings(tester);
-      expect(find.text('Cài đặt'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsDialog),
+          matching: find.text('Cài đặt'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('Tài khoản: bo@example.com'), findsOneWidget);
       expect(find.byKey(const Key('settings-logout')), findsOneWidget);
       double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
