@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { http } from './client';
 import { ErrorBox, Spinner, useLoad } from './common';
-import { ensureFamily, listChildren, type Child } from './lib/data';
+import { loadSession, type Child } from './lib/data';
+import { visibleTabs, type TabId } from './lib/labels';
 import type { AuthUser } from './lib/http';
 import { cleanUrl, parseResetParams, type ResetParams } from './lib/authForm';
 import { AuthScreen } from './screens/AuthScreen';
@@ -13,14 +14,7 @@ import { MessagesScreen } from './screens/MessagesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StatsScreen } from './screens/StatsScreen';
 
-type Tab = 'stats' | 'forms' | 'custom' | 'mail' | 'settings';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'stats', label: 'Thống kê' },
-  { id: 'forms', label: 'Dạng bài' },
-  { id: 'custom', label: 'Đề tự soạn' },
-  { id: 'mail', label: 'Thư và quà' },
-  { id: 'settings', label: 'Cài đặt' },
-];
+type Tab = TabId;
 const CHILD_KEY = 'timokid.admin.child';
 
 export function App() {
@@ -79,11 +73,11 @@ export function App() {
 function Signed({ user, wakingBanner, onSignOut }: { user: AuthUser; wakingBanner: React.ReactNode; onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>('stats');
   const [childId, setChildId] = useState<string | null>(() => localStorage.getItem(CHILD_KEY));
-  const q = useLoad(async () => {
-    await ensureFamily(http);
-    return listChildren(http);
-  }, [user.id]);
-  const kids: Child[] | null = q.data;
+  const q = useLoad(() => loadSession(http), [user.id]);
+  const isAdmin = q.data?.isAdmin ?? false;
+  const ownFamilyId = q.data?.familyId ?? '';
+  const kids: Child[] | null = q.data?.kids ?? null;
+  const ownKids = kids?.filter((k) => !k.family_id || k.family_id === ownFamilyId) ?? [];
   const child = kids?.find((c) => c.id === childId) ?? (kids?.length === 1 ? kids[0] : null);
 
   function pick(c: Child | null) {
@@ -96,16 +90,17 @@ function Signed({ user, wakingBanner, onSignOut }: { user: AuthUser; wakingBanne
   return (
     <>
       <div className="top">
-        <span className="brand">TimoKid<small>Phụ huynh</small></span>
+        <span className="brand">TimoKid<small>Phụ huynh</small>{isAdmin && <span className="pill warn" style={{ marginLeft: 8 }}>Admin</span>}</span>
         <button className="ghost" onClick={onSignOut}>Đăng xuất</button>
       </div>
       <div className="muted account" title="Tài khoản đang đăng nhập">{user.email}</div>
       {wakingBanner}
+      {q.data?.adminWarning && child && <div className="banner warn">Không tải được danh sách mọi bé; đang hiện bé của tài khoản này.</div>}
       {child ? (
         <>
           <div className="card lav row" style={{ justifyContent: 'space-between' }}>
             <div>
-              <b>{child.name}</b> <span className="pill">Lớp {child.grade}</span>
+              <b>{isAdmin && child.owner_email ? `${child.owner_email} — ${child.name}` : child.name}</b> <span className="pill">Lớp {child.grade}</span>
               <div><SyncLine at={child.last_synced_at} /></div>
             </div>
             <div className="row">
@@ -115,17 +110,17 @@ function Signed({ user, wakingBanner, onSignOut }: { user: AuthUser; wakingBanne
           </div>
           {tab === 'stats' && <StatsScreen childId={child.id} />}
           {tab === 'forms' && <FormsScreen childId={child.id} />}
-          {tab === 'custom' && <CustomQuestionsScreen kids={kids ?? []} />}
-          {tab === 'mail' && <MessagesScreen childId={child.id} childName={child.name} />}
-          {tab === 'settings' && <SettingsScreen child={child} kids={kids ?? []} email={user.email} onChildrenChanged={q.reload} />}
+          {tab === 'custom' && <CustomQuestionsScreen kids={ownKids} />}
+          {tab === 'mail' && isAdmin && <MessagesScreen childId={child.id} childName={child.name} familyId={child.family_id} allKids={kids ?? []} isAdmin />}
+          {tab === 'settings' && isAdmin && <SettingsScreen child={child} kids={ownKids.some((k) => k.id === child.id) ? ownKids : [...ownKids, child]} email={user.email} onChildrenChanged={q.reload} readOnly={!!child.family_id && child.family_id !== ownFamilyId} ownFamilyId={ownFamilyId} />}
           <nav className="tabs">
-            {TABS.map((t) => (
+            {visibleTabs(isAdmin).map((t) => (
               <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>
             ))}
           </nav>
         </>
       ) : (
-        <ChildPicker children={kids} loading={q.loading} error={q.error} onRetry={q.reload} onPick={pick} />
+        <ChildPicker children={kids} loading={q.loading} error={q.error} onRetry={q.reload} onPick={pick} isAdmin={isAdmin} warning={q.data?.adminWarning} />
       )}
     </>
   );

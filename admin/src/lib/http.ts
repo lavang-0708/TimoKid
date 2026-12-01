@@ -76,6 +76,12 @@ export class NeonHttp {
   private slow = 0;
   private listeners = new Set<(waking: boolean) => void>();
   onAuthLost: (() => void) | null = null;
+  private admin = false;
+
+  /** Bật/tắt header `x-timokid-admin: 1` cho mọi yêu cầu Data API (chỉ tài khoản admin). */
+  setAdmin(on: boolean): void {
+    this.admin = on;
+  }
 
   constructor(opts: HttpOptions) {
     this.f = opts.fetchImpl ?? ((...a) => fetch(...a));
@@ -231,6 +237,7 @@ export class NeonHttp {
       // đăng xuất cục bộ vẫn tiếp tục
     }
     this.jwt = null;
+    this.admin = false;
   }
 
   async refreshJwt(): Promise<string> {
@@ -270,6 +277,7 @@ export class NeonHttp {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${jwt}`,
+            ...(this.admin ? { 'x-timokid-admin': '1' } : {}),
             ...(init.headers ?? {}),
           },
           body: init.body !== undefined ? JSON.stringify(init.body) : undefined,

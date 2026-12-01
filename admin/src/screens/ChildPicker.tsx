@@ -16,8 +16,10 @@ export function ChildPicker(props: {
   error: unknown;
   onRetry: () => void;
   onPick: (c: Child) => void;
+  isAdmin?: boolean;
+  warning?: boolean;
 }) {
-  const { children, loading, error, onRetry, onPick } = props;
+  const { children, loading, error, onRetry, onPick, isAdmin, warning } = props;
   if (loading && !children) return <Spinner />;
   if (error && !children) return <ErrorBox error={error} onRetry={onRetry} />;
   if (!children || children.length === 0) {
@@ -34,14 +36,34 @@ export function ChildPicker(props: {
   return (
     <>
       <h2>Chọn bé</h2>
-      {children.map((c) => (
-        <button key={c.id} className="child-btn" onClick={() => onPick(c)}>
-          <b style={{ fontSize: '1.15rem' }}>{c.name}</b> <span className="pill">Lớp {c.grade}</span>
-          <div>
-            <SyncLine at={c.last_synced_at} />
-          </div>
-        </button>
+      {warning && <div className="banner warn">Không tải được danh sách mọi bé (chưa có quyền admin trên máy chủ). Đang hiện bé của tài khoản này.</div>}
+      {groupByOwner(children, !!isAdmin).map((g) => (
+        <div key={g.owner}>
+          {isAdmin && <div className="muted" style={{ margin: '10px 0 4px' }}>{g.owner}</div>}
+          {g.kids.map((c) => (
+            <button key={c.id} className="child-btn" onClick={() => onPick(c)}>
+              <b style={{ fontSize: '1.15rem' }}>{isAdmin ? `${g.owner} — ${c.name}` : c.name}</b>{' '}
+              <span className="pill">Lớp {c.grade}</span>
+              <div>
+                <SyncLine at={c.last_synced_at} />
+              </div>
+            </button>
+          ))}
+        </div>
       ))}
     </>
   );
+}
+
+/** Admin: gom bé theo email chủ gia đình (giữ thứ tự RPC); thường: một nhóm. */
+export function groupByOwner(kids: Child[], isAdmin: boolean): { owner: string; kids: Child[] }[] {
+  if (!isAdmin) return [{ owner: '', kids }];
+  const out: { owner: string; kids: Child[] }[] = [];
+  for (const k of kids) {
+    const owner = k.owner_email || '(không rõ email)';
+    const g = out.find((x) => x.owner === owner);
+    if (g) g.kids.push(k);
+    else out.push({ owner, kids: [k] });
+  }
+  return out;
 }

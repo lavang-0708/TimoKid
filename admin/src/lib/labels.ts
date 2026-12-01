@@ -150,7 +150,7 @@ export const HEAD_ACCESSORY_NAMES: Record<'girl' | 'boy', { hat: string; bow: st
   boy: { hat: 'Mũ lưỡi trai', bow: 'Kẹp tóc ngôi sao' },
 };
 
-export const GENDER_NAMES = { girl: 'Bé gái', boy: 'Bé trai' } as const;
+export const GENDER_NAMES = { girl: 'Nữ', boy: 'Nam' } as const;
 
 export const PET_SPECIES_NAMES = {
   dog: 'Chó Tinh Anh',
@@ -182,3 +182,29 @@ export const PET_STAGE_NAMES = {
 
 /** Mã mọi dạng bài của app (labels.test.ts bảo đảm khớp mã nguồn Dart). */
 export const ALL_FORM_IDS: readonly string[] = Object.keys(FORM_LABELS);
+
+/**
+ * Dòng "Thú cưng" của thẻ nhân vật, lấy từ bảng pets đã tải:
+ * thú đang nuôi -> "<tên loài>, <giai đoạn>"; chưa có -> "Chưa có thú cưng".
+ */
+export function activePetLabel(
+  pets: readonly { species: string; stage_seen: keyof typeof PET_STAGE_NAMES; hatched: boolean; active: boolean }[] | null | undefined,
+): string {
+  const p = pets?.find((x) => x.active);
+  if (!p) return 'Chưa có thú cưng';
+  const stage = p.hatched ? (PET_STAGE_NAMES[p.stage_seen] ?? p.stage_seen) : PET_STAGE_NAMES.egg;
+  return `${petSpeciesName(p.species)}, ${stage}`;
+}
+
+export type TabId = 'stats' | 'forms' | 'custom' | 'mail' | 'settings';
+export const ALL_TABS: { id: TabId; label: string }[] = [
+  { id: 'stats', label: 'Thống kê' },
+  { id: 'forms', label: 'Dạng bài' },
+  { id: 'custom', label: 'Đề tự soạn' },
+  { id: 'mail', label: 'Thư và quà' },
+  { id: 'settings', label: 'Cài đặt' },
+];
+/** Tài khoản thường chỉ thấy 3 tab đầu; admin thấy đủ. */
+export function visibleTabs(isAdmin: boolean) {
+  return isAdmin ? ALL_TABS : ALL_TABS.filter((t) => t.id === 'stats' || t.id === 'forms' || t.id === 'custom');
+}

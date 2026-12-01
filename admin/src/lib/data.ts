@@ -38,6 +38,9 @@ export interface Child {
   name: string;
   grade: number;
   last_synced_at: string | null;
+  /** Chỉ có khi lấy từ admin_children. */
+  family_id?: string;
+  owner_email?: string | null;
 }
 
 export interface SkillRow {
@@ -99,6 +102,43 @@ export async function listChildren(http: NeonHttp): Promise<Child[]> {
     'children?select=id,name,grade,last_synced_at&deleted_at=is.null&order=created_at.asc',
   );
   return data;
+}
+
+/** Có phải admin không (RPC am_i_admin). Lỗi/404 (migration chưa chạy) -> false. */
+export async function amIAdmin(http: NeonHttp): Promise<boolean> {
+  try {
+    const { data } = await http.api<unknown>('rpc/am_i_admin', { method: 'POST', body: {} });
+    return data === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Admin: mọi bé của mọi gia đình, kèm email chủ gia đình. */
+export async function listAllChildren(http: NeonHttp): Promise<Child[]> {
+  const { data } = await http.api<Child[]>('rpc/admin_children', { method: 'POST', body: {} });
+  return data;
+}
+
+export interface Session {
+  isAdmin: boolean;
+  familyId: string;
+  kids: Child[];
+  /** Admin nhưng không lấy được danh sách mọi bé: đang dùng bé của chính mình. */
+  adminWarning: boolean;
+}
+
+/** Sau đăng nhập: xác định vai trò, bật header admin, tải danh sách bé. */
+export async function loadSession(http: NeonHttp): Promise<Session> {
+  const isAdmin = await amIAdmin(http);
+  http.setAdmin(isAdmin);
+  const fam = await ensureFamily(http);
+  if (!isAdmin) return { isAdmin, familyId: fam.id, kids: await listChildren(http), adminWarning: false };
+  try {
+    return { isAdmin, familyId: fam.id, kids: await listAllChildren(http), adminWarning: false };
+  } catch {
+    return { isAdmin, familyId: fam.id, kids: await listChildren(http), adminWarning: true };
+  }
 }
 
 /** Sửa tên và lớp của bé. `updated_at` mới để app (trigger keep_newest) nhận bản này về. */
@@ -235,13 +275,26 @@ export async function listMessages(http: NeonHttp, childId: string): Promise<Mes
   return data;
 }
 
-export async function sendMessage(http: NeonHttp, childId: string, m: ValidMessage): Promise<MessageRow> {
+/** `familyId` chỉ truyền khi admin gửi cho bé nhà khác (mặc định DB là gia đình của người gửi). */
+export async function sendMessage(http: NeonHttp, childId: string, m: ValidMessage, familyId?: string): Promise<MessageRow> {
   const { data } = await http.api<MessageRow[]>('messages', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: { child_id: childId, ...m },
+    body: { child_id: childId, ...(familyId ? { family_id: familyId } : {}), ...m },
   });
   return data[0];
+}
+
+/** Admin: một thư cho mỗi bé, một lần POST (mảng). Trả số thư đã gửi. */
+export async function sendMessageToAll(http: NeonHttp, kids: Child[], m: ValidMessage): Promise<number> {
+  const targets = kids.filter((k) => k.family_id);
+  if (targets.length === 0) return 0;
+  await http.api('messages', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: targets.map((k) => ({ child_id: k.id, family_id: k.family_id, ...m })),
+  });
+  return targets.length;
 }
 
 /** Xóa thư chưa mở. Trả false nếu thư đã được bé mở (không xóa). */
