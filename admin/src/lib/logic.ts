@@ -510,9 +510,16 @@ export function relativeVi(iso: string | number | Date, now: number = Date.now()
   return `${Math.floor(h / 24)} ngày trước`;
 }
 
-/** "1 giờ 05 phút", "12 phút", "0 phút". */
+/** "25 giây", "1 phút 32 giây", "12 phút", "1 giờ 05 phút", "0 giây". */
 export function formatDuration(ms: number): string {
-  const totalMin = Math.round(ms / 60000);
+  const sec = Math.max(0, Math.round(ms / 1000));
+  if (sec < 60) return `${sec} giây`;
+  if (sec < 600) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return s === 0 ? `${m} phút` : `${m} phút ${s} giây`;
+  }
+  const totalMin = Math.round(sec / 60);
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return h > 0 ? `${h} giờ ${pad(m)} phút` : `${m} phút`;

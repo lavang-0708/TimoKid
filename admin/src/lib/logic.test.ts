@@ -117,7 +117,11 @@ describe('định dạng và trạng thái', () => {
     expect(relativeVi('2026-11-19T12:00:00Z', now)).toBe('2 ngày trước');
   });
   it('thời lượng', () => {
-    expect(formatDuration(0)).toBe('0 phút');
+    expect(formatDuration(0)).toBe('0 giây');
+    expect(formatDuration(25_000)).toBe('25 giây');
+    expect(formatDuration(92_000)).toBe('1 phút 32 giây');
+    expect(formatDuration(300_000)).toBe('5 phút');
+    expect(formatDuration(12 * 60000)).toBe('12 phút');
     expect(formatDuration(65 * 60000)).toBe('1 giờ 05 phút');
   });
   it('nhãn dạng bài, mã lạ giữ nguyên', () => {

@@ -7,9 +7,10 @@ import { formatVnDateTime, validateChildEdit } from '../lib/logic';
 import { ANSWER_TYPE_NAMES, REWARD_FIELDS, STRANDS, STRAND_NAMES } from '../lib/labels';
 
 type LockChoice = '' | 'choice' | 'number';
+export const READ_ONLY_NOTE = 'Chỉ chủ tài khoản này sửa được.';
 const toChoice = (v: unknown): LockChoice => (v === 'choice' || v === 'number' ? v : '');
 
-export function SettingsScreen({ child, kids, email, onChildrenChanged }: { child: Child; kids: Child[]; email: string; onChildrenChanged: () => void }) {
+export function SettingsScreen({ child, kids, email, onChildrenChanged, readOnly = false, ownFamilyId = '' }: { child: Child; kids: Child[]; email: string; onChildrenChanged: () => void; readOnly?: boolean; ownFamilyId?: string }) {
   const q = useLoad(() => loadSettings(http, child.id), [child.id]);
   const [lock, setLock] = useState<Record<string, LockChoice>>({});
   const [rewards, setRewards] = useState<Record<string, string>>({});
@@ -64,7 +65,8 @@ export function SettingsScreen({ child, kids, email, onChildrenChanged }: { chil
   return (
     <>
       <h2>Cài đặt</h2>
-      <ChildrenCard kids={kids} currentId={child.id} onChanged={onChildrenChanged} />
+      <ChildrenCard kids={kids} currentId={child.id} onChanged={onChildrenChanged} ownFamilyId={ownFamilyId} />
+      {readOnly && <div className="banner warn">{READ_ONLY_NOTE}</div>}
       {notice && <div className={`banner ${notice.ok ? 'ok' : 'err'}`}>{notice.text}</div>}
 
       <Card title="Khóa kiểu trả lời theo mảng">
@@ -80,7 +82,7 @@ export function SettingsScreen({ child, kids, email, onChildrenChanged }: { chil
           </div>
         ))}
         <div style={{ marginTop: 12 }}>
-          <button disabled={!lockDirty || busy} onClick={saveLock}>Lưu khóa kiểu trả lời</button>
+          <button disabled={readOnly || !lockDirty || busy} onClick={saveLock}>Lưu khóa kiểu trả lời</button>
         </div>
       </Card>
 
@@ -98,7 +100,7 @@ export function SettingsScreen({ child, kids, email, onChildrenChanged }: { chil
         ))}
         {!rewardsValid && <div className="banner err">Mỗi mức thưởng phải là số nguyên từ 0 đến 1000.</div>}
         <div style={{ marginTop: 12 }}>
-          <button disabled={!rewardsDirty || !rewardsValid || busy} onClick={saveRewards}>Lưu mức thưởng</button>
+          <button disabled={readOnly || !rewardsDirty || !rewardsValid || busy} onClick={saveRewards}>Lưu mức thưởng</button>
         </div>
       </Card>
       <AccountCard email={email} />
@@ -107,7 +109,7 @@ export function SettingsScreen({ child, kids, email, onChildrenChanged }: { chil
 }
 
 
-function ChildRow({ kid, current, onChanged }: { kid: Child; current: boolean; onChanged: () => void }) {
+function ChildRow({ kid, current, onChanged, readOnly }: { kid: Child; current: boolean; onChanged: () => void; readOnly: boolean }) {
   const [name, setName] = useState(kid.name);
   const [grade, setGrade] = useState(String(kid.grade));
   const [busy, setBusy] = useState(false);
@@ -160,20 +162,21 @@ function ChildRow({ kid, current, onChanged }: { kid: Child; current: boolean; o
           </select>
         </div>
       </div>
+      {readOnly && <div className="muted">{READ_ONLY_NOTE}</div>}
       {notice && <div className={`banner ${notice.ok ? 'ok' : 'err'}`}>{notice.text}</div>}
       <div style={{ marginTop: 8 }}>
-        <button disabled={!dirty || busy} onClick={save}>{busy ? 'Đang lưu…' : 'Lưu hồ sơ'}</button>
+        <button disabled={readOnly || !dirty || busy} onClick={save}>{busy ? 'Đang lưu…' : 'Lưu hồ sơ'}</button>
       </div>
     </div>
   );
 }
 
-function ChildrenCard({ kids, currentId, onChanged }: { kids: Child[]; currentId: string; onChanged: () => void }) {
+function ChildrenCard({ kids, currentId, onChanged, ownFamilyId }: { kids: Child[]; currentId: string; onChanged: () => void; ownFamilyId: string }) {
   return (
     <Card title="Hồ sơ các bé">
       {kids.length === 0 && <p className="muted">Chưa có bé nào.</p>}
       {kids.map((k) => (
-        <ChildRow key={k.id} kid={k} current={k.id === currentId} onChanged={onChanged} />
+        <ChildRow key={k.id} kid={k} current={k.id === currentId} onChanged={onChanged} readOnly={!!k.family_id && k.family_id !== ownFamilyId} />
       ))}
       <p className="muted" style={{ marginBottom: 0 }}>
         Hồ sơ bé mới được tạo trong app của bé. Tên và lớp sửa ở đây sẽ về app sau lần đồng bộ tiếp theo.

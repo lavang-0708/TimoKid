@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { http } from '../client';
 import { Card, ErrorBox, Spinner, errorText, useLoad } from '../common';
-import { deleteUnopenedMessage, listMessages, sendMessage } from '../lib/data';
+import { deleteUnopenedMessage, listMessages, sendMessage, sendMessageToAll, type Child } from '../lib/data';
 import { GIFT_ITEM_GROUPS, giftItemName } from '../lib/items';
 import { MESSAGE_MAX, formatVnDateTime, messageStatus, messageStatusText, validateMessage } from '../lib/logic';
 
-export function MessagesScreen({ childId, childName }: { childId: string; childName: string }) {
+export function MessagesScreen({ childId, childName, familyId, allKids = [], isAdmin = false }: { childId: string; childName: string; familyId?: string; allKids?: Child[]; isAdmin?: boolean }) {
+  const [toAll, setToAll] = useState(false);
   const [body, setBody] = useState('');
   const [xu, setXu] = useState('');
   const [gem, setGem] = useState('');
@@ -25,12 +26,22 @@ export function MessagesScreen({ childId, childName }: { childId: string; childN
     setBusy(true);
     setNotice(null);
     try {
-      await sendMessage(http, childId, v.value);
+      if (isAdmin && toAll) {
+        const count = allKids.filter((k) => k.family_id).length;
+        if (!window.confirm(`Gửi thư này cho tất cả ${count} bé?`)) {
+          setBusy(false);
+          return;
+        }
+        const sent = await sendMessageToAll(http, allKids, v.value);
+        setNotice({ ok: true, text: `Đã gửi thư cho ${sent} bé.` });
+      } else {
+        await sendMessage(http, childId, v.value, isAdmin ? familyId : undefined);
+        setNotice({ ok: true, text: `Đã gửi thư cho ${childName}. Bé sẽ thấy thư sau lần đồng bộ tiếp theo.` });
+      }
       setBody('');
       setXu('');
       setGem('');
       setItem('');
-      setNotice({ ok: true, text: `Đã gửi thư cho ${childName}. Bé sẽ thấy thư sau lần đồng bộ tiếp theo.` });
       q.reload();
     } catch (err) {
       setNotice({ ok: false, text: errorText(err) });
@@ -79,9 +90,15 @@ export function MessagesScreen({ childId, childName }: { childId: string; childN
           ))}
         </select>
         <p className="muted" style={{ margin: '6px 0 0' }}>Bé nhận món vào Tủ đồ khi mở thư, chỉ một lần.</p>
+        {isAdmin && (
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10 }}>
+            <input type="checkbox" checked={toAll} onChange={(e) => setToAll(e.target.checked)} style={{ width: 'auto' }} />
+            Gửi cho tất cả các bé ({allKids.length})
+          </label>
+        )}
         {notice && <div className={`banner ${notice.ok ? 'ok' : 'err'}`}>{notice.text}</div>}
         <div style={{ marginTop: 12 }}>
-          <button type="submit" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi thư'}</button>
+          <button type="submit" disabled={busy}>{busy ? 'Đang gửi…' : isAdmin && toAll ? 'Gửi cho tất cả' : 'Gửi thư'}</button>
         </div>
       </form>
 
