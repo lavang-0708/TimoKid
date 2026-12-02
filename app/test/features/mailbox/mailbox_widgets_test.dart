@@ -3,12 +3,17 @@
 /// bố/mẹ sau cổng; không tràn ở màn nhỏ.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:timokid/core/database/tables.dart';
 import 'package:timokid/core/sync/sync_providers.dart';
 import 'package:timokid/features/auth/login_screen.dart';
+import 'package:timokid/features/character/kid_assets.dart';
+import 'package:timokid/features/onboarding/onboarding_model.dart';
+import 'package:timokid/features/onboarding/onboarding_service.dart';
 import 'package:timokid/features/auth/parent_settings_screen.dart';
 import 'package:timokid/features/profile/profile_picker_screen.dart';
 import 'package:timokid/features/room/room_screen.dart';
@@ -56,13 +61,14 @@ void main() {
     int xu = 0,
     int gem = 0,
     String body = 'Bố thưởng con',
+    String? item,
   }) => {
     'id': id,
     'child_id': childId,
     'body': body,
     'gift_xu': xu,
     'gift_gem': gem,
-    'gift_item_id': null,
+    'gift_item_id': item,
     'opened_at': null,
     'claimed_at': null,
     'created_at': '2026-11-28T08:00:00+00:00',
@@ -172,6 +178,60 @@ void main() {
       h.neon.log.where((l) => l.table == 'rpc/claim_message'),
       hasLength(1),
     );
+  });
+
+  testWidgets('danh sách: thư có quà hiện "Có quà", không lộ tên món', (
+    tester,
+  ) async {
+    h.signIn();
+    h.neon.table('messages')['m1'] = msg('m1', item: 'girl_top_05');
+    final c = await h.pump(tester, router());
+    await c.read(authProvider.notifier).refresh();
+    await syncInto(tester, c);
+    await tester.tap(find.byKey(const Key('room-mail-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Có quà'), findsOneWidget);
+    expect(find.byKey(const Key('mail-tile-dot-m1')), findsOneWidget);
+    expect(find.textContaining('Váy dạ hội'), findsNothing);
+    await tester.tap(find.byKey(const Key('mail-tile-m1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Thư có kèm quà'), findsOneWidget);
+    expect(find.textContaining('Váy dạ hội'), findsNothing);
+  });
+
+  testWidgets('nhận món đồ: hiện tên món; "Mặc thử ngay" mặc lên nhân vật', (
+    tester,
+  ) async {
+    h.signIn();
+    h.neon.table('messages')['m1'] = msg('m1', item: 'girl_top_05');
+    await h.db.settingsDao.setValue(
+      childId: childId,
+      key: OnboardingService.profileKey,
+      value: jsonEncode(CharacterProfile.defaults().toJson()),
+    );
+    final c = await h.pump(tester, router());
+    await c.read(authProvider.notifier).refresh();
+    await syncInto(tester, c);
+    await tester.tap(find.byKey(const Key('room-mail-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mail-tile-m1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mail-gift-open-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bạn nhận được quà!'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('mail-gift-item'))).data,
+      'Váy dạ hội',
+    );
+    expect(find.text('Đã vào Tủ đồ'), findsOneWidget);
+    final before = await OnboardingService(db: h.db).loadProfile(childId);
+    expect(before?.dress, isNot('girl_top_05'));
+    await tester.ensureVisible(find.byKey(const Key('mail-gift-equip')));
+    await tester.tap(find.byKey(const Key('mail-gift-equip')));
+    await tester.pumpAndSettle();
+    final after = await OnboardingService(db: h.db).loadProfile(childId);
+    expect(kidOutfitNumber(after?.dress), 5);
+    expect(find.byKey(const Key('mailbox-dialog')), findsNothing);
   });
 
   testWidgets('mở quà khi mất mạng: báo lỗi, chưa cộng, thử lại được', (

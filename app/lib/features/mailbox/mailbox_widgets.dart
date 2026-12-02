@@ -5,6 +5,11 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../character/kid_assets.dart';
+import '../character/kid_look_service.dart';
+import '../onboarding/onboarding_service.dart';
+import '../shop/shop_catalog.dart';
+import '../shop/shop_screen.dart' show ShopItemArt;
 import '../sound/sound_service.dart';
 import '../../core/database/app_database.dart';
 import '../../core/database/database_provider.dart';
@@ -91,11 +96,17 @@ class _MailboxDialogState extends ConsumerState<MailboxDialog> {
   }
 
   Future<void> _open(Message m) async {
-    await showDialog<void>(
+    final equipped = await showDialog<bool>(
       context: context,
       builder: (_) => MailLetterDialog(messageId: m.id),
     );
-    if (mounted) _load();
+    if (!mounted) return;
+    // Bé đã "Mặc thử ngay": đóng luôn hộp thư để Phòng hiện bộ đồ mới.
+    if (equipped == true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _load();
   }
 
   @override
@@ -134,30 +145,7 @@ class _MailboxDialogState extends ConsumerState<MailboxDialog> {
                         shrinkWrap: true,
                         children: [
                           for (final m in letters)
-                            ListTile(
-                              key: Key('mail-tile-${m.id}'),
-                              dense: true,
-                              leading: Icon(
-                                m.openedAt == null
-                                    ? Icons.mark_email_unread_rounded
-                                    : Icons.drafts_rounded,
-                                color: m.openedAt == null
-                                    ? const Color(0xFFE53935)
-                                    : Colors.grey,
-                              ),
-                              title: Text(
-                                m.body,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: m.hasGift && m.claimedAt == null
-                                  ? const Icon(
-                                      Icons.card_giftcard_rounded,
-                                      color: Color(0xFFF0A23B),
-                                    )
-                                  : null,
-                              onTap: () => _open(m),
-                            ),
+                            _MailTile(m: m, onTap: () => _open(m)),
                         ],
                       ),
               ),
@@ -245,7 +233,7 @@ class _MailLetterDialogState extends ConsumerState<MailLetterDialog> {
       key: const Key('mail-letter-dialog'),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 340),
+        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 520),
         child: m == null
             ? const Padding(
                 padding: EdgeInsets.all(24),
@@ -292,19 +280,72 @@ class _MailLetterDialogState extends ConsumerState<MailLetterDialog> {
   Widget _giftArea(Message m) {
     final r = _result;
     if (r != null && r.status == ClaimStatus.claimed) {
-      return _GiftReveal(result: r);
+      return _GiftReveal(
+        result: r,
+        childId: m.childId,
+        onEquipped: () => Navigator.of(context).pop(true),
+        onClose: () => Navigator.of(context).pop(),
+      );
     }
     if (m.claimedAt != null) {
-      return const Text(
-        'Quà đã nhận rồi.',
-        key: Key('mail-gift-claimed'),
-        style: TextStyle(fontWeight: FontWeight.w700),
+      final itemId = m.giftItemId;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Quà đã nhận rồi.',
+            key: Key('mail-gift-claimed'),
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          if (itemId != null)
+            _GiftItemView(
+              childId: m.childId,
+              itemId: itemId,
+              nameKey: const Key('mail-gift-claimed-item'),
+            ),
+        ],
       );
     }
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        ElevatedButton.icon(
+        Container(
+          key: const Key('mail-gift-teaser'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          decoration: BoxDecoration(
+            color: _giftBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _giftAmber, width: 2),
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.card_giftcard_rounded, size: 44, color: _giftAmber),
+              SizedBox(width: 10),
+              Text(
+                'Thư có kèm quà',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        FilledButton.icon(
           key: const Key('mail-gift-open-button'),
+          style: FilledButton.styleFrom(
+            backgroundColor: _giftAmber,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(180, 48),
+            textStyle: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(26),
+            ),
+          ),
           onPressed: _opening ? null : _openGift,
           icon: const Icon(Icons.card_giftcard_rounded),
           label: Text(_opening ? 'Đang mở...' : 'Mở quà'),
@@ -323,50 +364,336 @@ class _MailLetterDialogState extends ConsumerState<MailLetterDialog> {
   }
 }
 
-/// Hiệu ứng mở quà: hộp quà bật lên rồi lộ phần quà.
-class _GiftReveal extends StatelessWidget {
-  const _GiftReveal({required this.result});
+const Color _giftAmber = Color(0xFFF0A23B);
+const Color _giftBg = Color(0xFFFFF4DC);
 
-  final ClaimResult result;
+/// Một dòng thư trong danh sách. Thư có quà chưa nhận nổi bật màu hổ phách
+/// và CHỈ ghi "Có quà" (không lộ quà là gì).
+class _MailTile extends StatelessWidget {
+  const _MailTile({required this.m, required this.onTap});
+
+  final Message m;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      key: const Key('mail-gift-reveal'),
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.elasticOut,
-      builder: (context, t, child) => Transform.scale(
-        scale: 0.4 + 0.6 * t,
-        child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    final unopened = m.openedAt == null;
+    final giftPending = m.hasGift && m.claimedAt == null;
+    final giftClaimed = m.hasGift && m.claimedAt != null;
+    final Widget leading;
+    if (giftPending) {
+      leading = Stack(
+        clipBehavior: Clip.none,
         children: [
-          const Icon(
-            Icons.celebration_rounded,
-            size: 26,
-            color: Color(0xFFF0A23B),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _giftAmber,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.card_giftcard_rounded, color: Colors.white),
           ),
-          if (result.xu > 0)
-            Text(
-              '+${result.xu} xu',
-              key: const Key('mail-gift-xu'),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-          if (result.gems > 0)
-            Text(
-              '+${result.gems} kim cương',
-              key: const Key('mail-gift-gem'),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-          if (result.itemId != null)
-            const Text(
-              'Một món đồ mới đã vào Tủ đồ!',
-              key: Key('mail-gift-item'),
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          if (unopened)
+            Positioned(
+              right: -3,
+              top: -3,
+              child: Container(
+                key: Key('mail-tile-dot-${m.id}'),
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE53935),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
             ),
         ],
+      );
+    } else if (giftClaimed) {
+      leading = const Icon(Icons.drafts_rounded, color: Colors.grey);
+    } else {
+      leading = Icon(
+        unopened ? Icons.mark_email_unread_rounded : Icons.drafts_rounded,
+        color: unopened ? const Color(0xFFE53935) : Colors.grey,
+      );
+    }
+    final subtitle = giftPending
+        ? const Text(
+            'Có quà',
+            key: Key('mail-tile-gift-label'),
+            style: TextStyle(
+              color: Color(0xFFB36B00),
+              fontWeight: FontWeight.w800,
+            ),
+          )
+        : giftClaimed
+        ? const Text('Đã nhận quà', style: TextStyle(color: Colors.grey))
+        : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: ListTile(
+        key: Key('mail-tile-${m.id}'),
+        dense: !giftPending,
+        tileColor: giftPending ? _giftBg : null,
+        shape: giftPending
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: _giftAmber, width: 2),
+              )
+            : null,
+        leading: leading,
+        title: Text(m.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: subtitle,
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Món đồ của quà: ảnh thật + tên tiếng Việt (tra theo dáng của bé).
+class _GiftItemView extends ConsumerStatefulWidget {
+  const _GiftItemView({
+    required this.childId,
+    required this.itemId,
+    required this.nameKey,
+    this.showInWardrobe = false,
+  });
+
+  final String childId;
+  final String itemId;
+  final Key nameKey;
+  final bool showInWardrobe;
+
+  @override
+  ConsumerState<_GiftItemView> createState() => _GiftItemViewState();
+}
+
+class _GiftItemViewState extends ConsumerState<_GiftItemView> {
+  String? _gender;
+
+  @override
+  void initState() {
+    super.initState();
+    OnboardingService(db: ref.read(databaseProvider))
+        .loadProfile(widget.childId)
+        .then((p) {
+          if (mounted) setState(() => _gender = kidGender(p?.gender ?? 'girl'));
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gender = _gender;
+    final item = gender == null ? null : shopItemById(gender, widget.itemId);
+    final name = giftItemName(widget.itemId, item);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 6),
+        if (item != null && gender != null)
+          SizedBox(
+            key: const Key('mail-gift-item-image'),
+            width: 96,
+            height: 112,
+            child: ShopItemArt(item: item, gender: gender, outfit: 1),
+          ),
+        Text(
+          name,
+          key: widget.nameKey,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+        if (widget.showInWardrobe)
+          const Text(
+            'Đã vào Tủ đồ',
+            key: Key('mail-gift-in-wardrobe'),
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+      ],
+    );
+  }
+}
+
+/// Tên tiếng Việt của món quà theo mã `item_id`.
+String giftItemName(String itemId, ShopItem? item) {
+  final outfit = kidOutfitNames[itemId];
+  if (outfit != null) return outfit;
+  if (item != null) return item.name;
+  return 'Món đồ mới';
+}
+
+/// Mặc món [itemId] cho bé [childId] (cùng logic Tủ đồ: bộ đồ lưu trong hồ
+/// sơ nhân vật, phụ kiện lưu trong `settings` qua [KidLookService]).
+/// Trả true nếu đã mặc được; false nếu món không mặc được (đồ khác dáng...).
+Future<bool> equipGiftItem(
+  AppDatabase db,
+  String childId,
+  String itemId,
+) async {
+  final profile = await OnboardingService(db: db).loadProfile(childId);
+  if (profile == null) return false;
+  final gender = kidGender(profile.gender);
+  final looks = KidLookService(db: db);
+  final outfitIndex = kidAllOutfitIds[gender]!.indexOf(itemId);
+  if (outfitIndex >= 0) {
+    await looks.setOutfit(childId, profile, outfitIndex + 1);
+    return true;
+  }
+  switch (itemId) {
+    case 'head_hat':
+      await looks.setHeadAccessory(childId, 'hat');
+    case 'head_bow':
+      await looks.setHeadAccessory(childId, 'bow');
+    case glassesItemId:
+      await looks.setGlasses(childId, true);
+    case whiteShoesItemId:
+      await looks.setWhiteShoes(childId, true);
+    case backpackItemId:
+      await looks.setBackpack(childId, true);
+    default:
+      return false;
+  }
+  return true;
+}
+
+/// Thẻ nhận quà: bật to dần, tên món + ảnh thật, xu/kim cương, nút mặc thử.
+class _GiftReveal extends ConsumerWidget {
+  const _GiftReveal({
+    required this.result,
+    required this.childId,
+    required this.onEquipped,
+    required this.onClose,
+  });
+
+  final ClaimResult result;
+  final String childId;
+  final VoidCallback onEquipped;
+  final VoidCallback onClose;
+
+  Widget _chip(Key key, String text, IconData icon) => Container(
+    key: key,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: _giftAmber, width: 1.5),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20, color: _giftAmber),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final itemId = result.itemId;
+    return TweenAnimationBuilder<double>(
+      key: const Key('mail-gift-reveal'),
+      tween: Tween(begin: 0.6, end: 1),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.elasticOut,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: _giftBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _giftAmber, width: 2),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.celebration_rounded, size: 30, color: _giftAmber),
+            const Text(
+              'Bạn nhận được quà!',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            if (itemId != null)
+              _GiftItemView(
+                childId: childId,
+                itemId: itemId,
+                nameKey: const Key('mail-gift-item'),
+                showInWardrobe: true,
+              ),
+            if (result.xu > 0 || result.gems > 0) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (result.xu > 0)
+                    _chip(
+                      const Key('mail-gift-xu'),
+                      '+${result.xu} xu',
+                      Icons.monetization_on_rounded,
+                    ),
+                  if (result.gems > 0)
+                    _chip(
+                      const Key('mail-gift-gem'),
+                      '+${result.gems} kim cương',
+                      Icons.diamond_rounded,
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 10),
+            if (itemId != null)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  FilledButton(
+                    key: const Key('mail-gift-equip'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _giftAmber,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      final ok = await equipGiftItem(
+                        ref.read(databaseProvider),
+                        childId,
+                        itemId,
+                      );
+                      if (ok) {
+                        onEquipped();
+                      } else {
+                        onClose();
+                      }
+                    },
+                    child: const Text('Mặc thử ngay'),
+                  ),
+                  TextButton(
+                    key: const Key('mail-gift-later'),
+                    onPressed: onClose,
+                    child: const Text('Để sau'),
+                  ),
+                ],
+              )
+            else
+              FilledButton(
+                key: const Key('mail-gift-great'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _giftAmber,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: onClose,
+                child: const Text('Tuyệt quá'),
+              ),
+          ],
+        ),
       ),
     );
   }
