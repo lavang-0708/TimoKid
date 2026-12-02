@@ -644,9 +644,11 @@ class _GiftReveal extends ConsumerWidget {
               children: [
                 Icon(Icons.celebration_rounded, size: 26, color: _giftAmber),
                 SizedBox(width: 6),
-                Text(
-                  'Bạn nhận được quà!',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                Flexible(
+                  child: Text(
+                    'Bạn nhận được quà!',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
                 ),
               ],
             ),
