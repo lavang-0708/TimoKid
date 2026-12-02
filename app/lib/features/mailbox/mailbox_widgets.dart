@@ -339,6 +339,7 @@ class _MailLetterDialogState extends ConsumerState<MailLetterDialog> {
             foregroundColor: Colors.white,
             minimumSize: const Size(180, 48),
             textStyle: const TextStyle(
+              fontFamily: 'Nunito',
               fontSize: 20,
               fontWeight: FontWeight.w800,
             ),
@@ -459,12 +460,16 @@ class _GiftItemView extends ConsumerStatefulWidget {
     required this.itemId,
     required this.nameKey,
     this.showInWardrobe = false,
+    this.horizontal = false,
   });
 
   final String childId;
   final String itemId;
   final Key nameKey;
   final bool showInWardrobe;
+
+  /// Hình bên trái, chữ bên phải (thẻ nhận quà, màn ngang thấp).
+  final bool horizontal;
 
   @override
   ConsumerState<_GiftItemView> createState() => _GiftItemViewState();
@@ -488,32 +493,52 @@ class _GiftItemViewState extends ConsumerState<_GiftItemView> {
     final gender = _gender;
     final item = gender == null ? null : shopItemById(gender, widget.itemId);
     final name = giftItemName(widget.itemId, item);
+    final image = item != null && gender != null
+        ? SizedBox(
+            key: const Key('mail-gift-item-image'),
+            width: horizontalSize.width,
+            height: horizontalSize.height,
+            child: ShopItemArt(item: item, gender: gender, outfit: 1),
+          )
+        : null;
+    final texts = <Widget>[
+      Text(
+        name,
+        key: widget.nameKey,
+        textAlign: widget.horizontal ? TextAlign.start : TextAlign.center,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+      ),
+      if (widget.showInWardrobe)
+        const Text(
+          'Đã vào Tủ đồ',
+          key: Key('mail-gift-in-wardrobe'),
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+    ];
+    if (widget.horizontal) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?image,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: texts,
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 6),
-        if (item != null && gender != null)
-          SizedBox(
-            key: const Key('mail-gift-item-image'),
-            width: 96,
-            height: 112,
-            child: ShopItemArt(item: item, gender: gender, outfit: 1),
-          ),
-        Text(
-          name,
-          key: widget.nameKey,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-        ),
-        if (widget.showInWardrobe)
-          const Text(
-            'Đã vào Tủ đồ',
-            key: Key('mail-gift-in-wardrobe'),
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-      ],
+      children: [const SizedBox(height: 6), ?image, ...texts],
     );
   }
+
+  Size get horizontalSize =>
+      widget.horizontal ? const Size(72, 84) : const Size(96, 112);
 }
 
 /// Tên tiếng Việt của món quà theo mã `item_id`.
@@ -605,7 +630,7 @@ class _GiftReveal extends ConsumerWidget {
           Transform.scale(scale: scale, child: child),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         decoration: BoxDecoration(
           color: _giftBg,
           borderRadius: BorderRadius.circular(16),
@@ -614,18 +639,27 @@ class _GiftReveal extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.celebration_rounded, size: 30, color: _giftAmber),
-            const Text(
-              'Bạn nhận được quà!',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.celebration_rounded, size: 26, color: _giftAmber),
+                SizedBox(width: 6),
+                Text(
+                  'Bạn nhận được quà!',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+              ],
             ),
-            if (itemId != null)
+            if (itemId != null) ...[
+              const SizedBox(height: 6),
               _GiftItemView(
                 childId: childId,
                 itemId: itemId,
                 nameKey: const Key('mail-gift-item'),
                 showInWardrobe: true,
+                horizontal: true,
               ),
+            ],
             if (result.xu > 0 || result.gems > 0) ...[
               const SizedBox(height: 8),
               Wrap(
@@ -648,7 +682,7 @@ class _GiftReveal extends ConsumerWidget {
                 ],
               ),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             if (itemId != null)
               Wrap(
                 alignment: WrapAlignment.center,
