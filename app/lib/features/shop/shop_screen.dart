@@ -21,6 +21,8 @@ library;
 
 import 'dart:async';
 
+import '../../core/sync/sync_providers.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -218,6 +220,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       await _refresh();
       if (!mounted) return;
       if (result == BuyResult.bought) {
+        // Mua xong: gửi nền để máy khác/đăng nhập lại luôn có đồ vừa mua.
+        ref.read(syncControllerProvider.notifier).syncSoon();
         ref.read(soundServiceProvider).playPurchase();
         _showBought(item.name);
       } else {

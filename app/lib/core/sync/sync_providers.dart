@@ -9,11 +9,15 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
+
+import '../../features/auth/login_screen.dart';
 
 import '../database/database_provider.dart';
 import 'neon_client.dart';
 import '../../features/onboarding/onboarding_service.dart';
+import 'active_device.dart';
 import 'restore_service.dart';
 import 'session_store.dart';
 import 'sync_config.dart';
@@ -110,6 +114,11 @@ class AuthController extends Notifier<AuthState> {
         // Đăng nhập đã xong; bộ đồng bộ sẽ gọi lại ensure_family.
       }
       state = AuthState(signedIn: true, email: email);
+      // Máy này là máy đang dùng tài khoản: máy khác sẽ tự đăng xuất.
+      await ActiveDevice(
+        db: ref.read(databaseProvider),
+        client: _client,
+      ).markLogin();
     } on Object {
       state = state.copyWith(busy: false);
       rethrow;
@@ -171,6 +180,19 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 }
+
+/// Tăng mỗi khi máy này bị đăng xuất vì máy khác đăng nhập tài khoản
+/// (`SyncHost` nghe và đưa về màn đăng nhập kèm thông báo).
+class TakenOverNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final takenOverProvider = NotifierProvider<TakenOverNotifier, int>(
+  TakenOverNotifier.new,
+);
 
 final authProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
@@ -361,6 +383,10 @@ class SyncController extends Notifier<SyncState> {
         unawaited(_saveError('error', result));
       case SyncOutcome.notSignedIn:
         state = SyncState(revision: state.revision);
+      case SyncOutcome.takenOver:
+        // Dữ liệu chờ đã được gửi; đăng xuất và xóa dữ liệu máy này.
+        await ref.read(authProvider.notifier).signOut();
+        ref.read(takenOverProvider.notifier).bump();
     }
     return result;
   }
@@ -373,9 +399,12 @@ final syncControllerProvider = NotifierProvider<SyncController, SyncState>(
 /// Bọc quanh app: đọc phiên khi mở app, đồng bộ ngay nếu đã đăng nhập,
 /// đồng bộ định kỳ, và đồng bộ khi app quay lại từ nền.
 class SyncHost extends ConsumerStatefulWidget {
-  const SyncHost({super.key, required this.child});
+  const SyncHost({super.key, required this.child, this.router});
 
   final Widget child;
+
+  /// Router để đưa về màn đăng nhập khi bị máy khác chiếm tài khoản.
+  final GoRouter? router;
 
   @override
   ConsumerState<SyncHost> createState() => _SyncHostState();
@@ -419,7 +448,12 @@ class _SyncHostState extends ConsumerState<SyncHost>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && ref.read(authProvider).signedIn) {
+    if (!ref.read(authProvider).signedIn) return;
+    // Quay lại: đồng bộ (cũng kiểm tra máy khác đã chiếm tài khoản chưa).
+    // Ra nền / chuyển app: gửi ngay để máy khác đăng nhập luôn có dữ liệu.
+    if (state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
       ref.read(syncControllerProvider.notifier).syncSoon();
     }
   }
@@ -431,5 +465,10 @@ class _SyncHostState extends ConsumerState<SyncHost>
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.listen<int>(takenOverProvider, (prev, next) {
+      widget.router?.go('${LoginScreen.route}?out=1&taken=1');
+    });
+    return widget.child;
+  }
 }

@@ -43,6 +43,8 @@ class AppRouter {
   static final GoRouter router = create();
 
   /// Dựng router với màn đầu theo trạng thái mở đầu/nở trứng.
+  /// [startInTown]: mở app (đã xong mở đầu) vào thẳng Thị trấn thay vì Phòng;
+  /// chỉ `main()` bật. Quay lại từ nền giữ nguyên màn đang mở.
   /// [previewLoader] chỉ dùng trong test: bơm loader tạm cho xem
   /// trước mở đầu (xem [OnboardingScreen.previewLoader]); khi chạy
   /// app thì null để dùng hình thật.
@@ -52,6 +54,7 @@ class AppRouter {
     bool showSplash = false,
     bool showLogin = false,
     bool showProfilePicker = false,
+    bool startInTown = false,
     CharacterLayerLoader? previewLoader,
   }) {
     // Màn đầu sau (có thể) màn đăng nhập lần đầu (T3-03): đang tạo bé
@@ -63,6 +66,8 @@ class AppRouter {
         ? ProfilePickerScreen.route
         : showHatch
         ? HatchScreen.route
+        : startInTown
+        ? TownScreen.route
         : RoomScreen.route;
     // Đăng nhập bắt buộc: chưa có phiên thì màn đầu là đăng nhập (không có
     // nút quay lại hay bỏ qua), đăng nhập xong mới đi tiếp [afterLogin].
@@ -81,6 +86,7 @@ class AppRouter {
           builder: (context, state) {
             final q = state.uri.queryParameters;
             return LoginScreen(
+              takenOver: q['taken'] == '1',
               next: q['first'] == '1'
                   ? afterLogin
                   : q['out'] == '1'

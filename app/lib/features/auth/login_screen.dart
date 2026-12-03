@@ -21,13 +21,16 @@ import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.next});
+  const LoginScreen({super.key, this.next, this.takenOver = false});
 
   static const String route = '/login';
 
   /// Màn đi tiếp sau khi đăng nhập thành công.
   /// Null = mở từ Cài đặt: quay lại màn trước.
   final String? next;
+
+  /// Vừa bị đăng xuất vì tài khoản đăng nhập trên máy khác.
+  final bool takenOver;
 
   /// Xanh của biểu ngữ bên trái.
   static const Color bannerBlue = Color(0xFF4FA3E0);
@@ -54,6 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.initState();
     // Đăng nhập lại khi phiên hết hạn: điền sẵn email đang dùng.
     _email.text = ref.read(authProvider).email ?? '';
+    if (widget.takenOver) _error = takenOverMessage;
   }
 
   @override
@@ -68,6 +72,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// Độ dài mật khẩu tối thiểu của Neon Auth.
   static const int minPassword = 8;
+
+  /// Thông báo khi máy khác đã đăng nhập tài khoản.
+  static const String takenOverMessage =
+      'Tài khoản đã đăng nhập trên máy khác.';
 
   /// Kiểm tra trước khi gọi mạng; trả thông báo lỗi hoặc null nếu hợp lệ.
   String? _validate(String email, String password) {

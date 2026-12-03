@@ -74,6 +74,7 @@ Future<void> main({SessionStore? sessionStore, http.Client? httpClient}) async {
           showLogin: showLogin,
           showProfilePicker: showPicker,
           showSplash: true,
+          startInTown: true,
         ),
       ),
     ),
@@ -115,7 +116,7 @@ class TimoKidApp extends StatelessWidget {
         if (enableMusic) {
           body = MusicHost(router: router ?? AppRouter.router, child: body);
         }
-        return SyncHost(child: body);
+        return SyncHost(router: router ?? AppRouter.router, child: body);
       },
     );
   }

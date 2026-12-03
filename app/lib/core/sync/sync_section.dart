@@ -114,6 +114,7 @@ class SyncSection extends ConsumerWidget {
                       SyncOutcome.needsLogin => 'Cần đăng nhập lại.',
                       SyncOutcome.notSignedIn => 'Chưa đăng nhập.',
                       SyncOutcome.error => 'Đồng bộ lỗi.',
+                      SyncOutcome.takenOver => '',
                     };
                     ScaffoldMessenger.maybeOf(context)
                         ?.showSnackBar(SnackBar(content: Text(text)));
