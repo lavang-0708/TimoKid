@@ -405,7 +405,7 @@ class _TownMapState extends State<TownMap> with TickerProviderStateMixin {
   double get _treeT => _treesController?.value ?? 0;
 
   /// Vị trí kéo dọc bản đồ (-1 = mép trên, 1 = mép dưới).
-  double _panY = -0.75;
+  double _panY = townInitialPanY;
 
   Widget _coverMap() {
     return GameCoverFrame(
@@ -903,6 +903,24 @@ const List<Offset> townSignAnchors = <Offset>[
   Offset(1162, 132), // Hội chợ Tổ hợp — trước cửa lều
   Offset(215, 612), // Phòng của bé — trên mái nhà
 ];
+
+/// Vị trí kéo dọc ban đầu của bản đồ (-1 = mép trên, 1 = mép dưới).
+const double townInitialPanY = -0.75;
+
+/// y (px màn hình) mép TRÊN biển "Nhà của ..." ở vị trí kéo ban đầu của bản
+/// đồ; HUD dùng để cột nút trái không chồng lên biển ở màn thấp.
+double townRoomSignTop(Size screen) {
+  final s = math.max(
+    screen.width / townFrameWidth,
+    screen.height / townFrameHeight,
+  );
+  final mapW = townFrameWidth * s;
+  final mapH = townFrameHeight * s;
+  final dy = (screen.height - mapH) * (townInitialPanY + 1) / 2;
+  final scale = (mapW / 900).clamp(0.55, 1.3);
+  final centerY = townSignAnchors.last.dy * s + dy;
+  return centerY - 12 * scale;
+}
 
 /// Cắt vùng bấm theo đa giác ô đất (điểm px khung 1600x900, co về hộp bao).
 class _LotClipper extends CustomClipper<Path> {
