@@ -22,6 +22,7 @@ import 'package:drift/drift.dart';
 import '../database/app_database.dart';
 import '../time/clock.dart';
 import '../../features/custom_questions/custom_question_service.dart';
+import 'active_device.dart';
 import 'neon_client.dart';
 import '../test_build.dart' show testWalletReasons;
 import 'sync_config.dart';
@@ -31,6 +32,7 @@ bool isLocalOnlySettingKey(String key) =>
     key == AppDatabase.activeChildKey ||
     key == 'onboarding_completed' ||
     key == 'sound_enabled' ||
+    key == activeDeviceKey ||
     key == 'music_enabled' ||
     key.startsWith('sync_');
 
@@ -83,7 +85,18 @@ String _localValue(Object? server, String? existingRaw) {
 
 /// [partial]: có bước lỗi riêng lẻ (vd server từ chối một bảng) nhưng các
 /// bước còn lại vẫn chạy xong; dòng của bảng lỗi vẫn chờ gửi lại.
-enum SyncOutcome { ok, partial, offline, needsLogin, error, notSignedIn }
+///
+/// [takenOver]: máy khác đã đăng nhập tài khoản này; dữ liệu đang chờ đã được
+/// gửi (cố gắng hết sức) và người gọi phải đăng xuất máy này.
+enum SyncOutcome {
+  ok,
+  partial,
+  offline,
+  needsLogin,
+  error,
+  notSignedIn,
+  takenOver,
+}
 
 /// Một bước của lượt đồng bộ bị lỗi (tên dạng `push:attempts`, `pull:messages`).
 class FailedStep {
@@ -161,6 +174,7 @@ class SyncEngine {
     this.batchSize = SyncConfig.batchSize,
     bool? extraTables,
     bool? customQuestions,
+    this.checkActiveDevice = true,
     DateTime Function()? nowUtc,
   }) : extraTables = extraTables ?? syncExtraTablesEnabled,
        customQuestions = customQuestions ?? customQuestionsEnabled,
@@ -174,6 +188,9 @@ class SyncEngine {
   /// Tải `custom_questions` (T5-03); mặc định theo `customQuestionsEnabled`.
   final bool customQuestions;
   final DateTime Function() _nowUtc;
+
+  /// Đọc dấu `active_device` đầu mỗi lượt (xem [ActiveDevice]).
+  final bool checkActiveDevice;
 
   bool _running = false;
   bool _familyEnsured = false;
@@ -208,6 +225,27 @@ class SyncEngine {
           failed.add(FailedStep(name, '$e'));
         }
         return null;
+      }
+
+      if (checkActiveDevice) {
+        final taken = await step(
+          'check:active_device',
+          () => ActiveDevice(
+            db: db,
+            client: client,
+            nowUtc: _nowUtc,
+          ).takenOverByOther(),
+        );
+        if (taken == true) {
+          // Máy khác đã đăng nhập: gửi nốt dữ liệu đang chờ rồi báo đăng xuất.
+          for (final spec in _specs()) {
+            await step('push:${spec.sqlTable}', () => _push(spec));
+            if (spec.table == 'settings') {
+              await step('push:messages', _pushOpenedMessages);
+            }
+          }
+          return const SyncResult(SyncOutcome.takenOver);
+        }
       }
 
       // Cài đặt tải về trước để id dòng khớp server (chỉ mục duy nhất của

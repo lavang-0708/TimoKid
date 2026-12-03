@@ -29,6 +29,7 @@ void main() {
     db: db,
     client: client,
     extraTables: extra,
+    checkActiveDevice: false, // dấu máy có test riêng (active_device_test)
     nowUtc: () => DateTime.utc(2026, 11, 28, 9),
   );
 

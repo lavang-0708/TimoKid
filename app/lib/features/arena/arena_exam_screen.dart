@@ -37,6 +37,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/animation/animation_gate.dart';
 import '../../core/database/app_database.dart';
 import '../../core/database/database_provider.dart';
+import '../../core/sync/sync_providers.dart';
 import '../../core/widgets/round_back_button.dart';
 import '../ladder/ladder_service.dart';
 import '../math/math_decor.dart';
@@ -166,6 +167,8 @@ class _ArenaExamScreenState extends ConsumerState<ArenaExamScreen> {
         format: session.format,
       );
       if (!mounted) return;
+      // Nộp bài xong: gửi nền (không chờ).
+      ref.read(syncControllerProvider.notifier).syncSoon();
       context.go(ArenaResultScreen.route, extra: result);
     } catch (e) {
       if (!mounted) return;
