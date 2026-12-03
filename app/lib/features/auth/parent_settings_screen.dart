@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/database/database_provider.dart';
 import '../../core/sync/neon_client.dart';
 import '../../core/sync/sync_providers.dart';
-import '../../core/sync/sync_status_icon.dart';
+import '../../core/sync/sync_section.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../profile/profile_picker_screen.dart';
 import '../profile/profile_service.dart';
@@ -32,9 +32,7 @@ class ParentSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
     final sync = ref.watch(syncControllerProvider);
-    final (_, _, statusText) = SyncStatusIcon.look(sync.status);
     final needsLogin = auth.signedIn && sync.status == SyncStatus.needsLogin;
-    final last = sync.lastSyncedAt;
     return Scaffold(
       key: const Key('parent-settings-screen'),
       appBar: AppBar(title: const Text('Cài đặt cho bố/mẹ')),
@@ -49,14 +47,10 @@ class ParentSettingsScreen extends ConsumerWidget {
                   ? 'Đã đăng nhập: ${auth.email ?? ''}'
                   : 'Chưa đăng nhập',
             ),
-            subtitle: Text(
-              auth.signedIn
-                  ? 'Đồng bộ: $statusText\nLần gần nhất: '
-                        '${last == null ? 'chưa có' : formatSyncTime(last)}'
-                  : 'Đồng bộ: $statusText',
-              key: const Key('parent-sync-info'),
-            ),
-            isThreeLine: auth.signedIn,
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SyncSection(keyPrefix: 'parent'),
           ),
           if (needsLogin)
             ListTile(
@@ -70,12 +64,6 @@ class ParentSettingsScreen extends ConsumerWidget {
               onTap: () => context.push(LoginScreen.route),
             ),
           if (auth.signedIn) ...[
-            ListTile(
-              key: const Key('parent-sync-now'),
-              leading: const Icon(Icons.sync_rounded),
-              title: const Text('Đồng bộ ngay'),
-              onTap: () => ref.read(syncControllerProvider.notifier).syncSoon(),
-            ),
             ListTile(
               key: const Key('parent-change-password'),
               leading: const Icon(Icons.password_rounded),

@@ -488,4 +488,98 @@ void main() {
       containsPair('item_id', 'girl_top_02'),
     );
   });
+
+  group('chịu lỗi từng bước', () {
+    Future<void> seed() async {
+      await addAttempt();
+      await db.walletDao.addEntry(
+        childId: childId,
+        currency: Currency.xu,
+        amount: 5,
+        reason: 'answer_first_try',
+      );
+      neon.table('messages')['m1'] = {
+        'id': 'm1',
+        'child_id': childId,
+        'body': 'Chào bé',
+        'updated_at': '2026-11-28T08:00:00+00:00',
+        'created_at': '2026-11-28T08:00:00+00:00',
+      };
+    }
+
+    test('server từ chối một bảng: bảng khác vẫn gửi, thư vẫn về', () async {
+      await seed();
+      neon.forceStatus = (req) =>
+          req.method == 'POST' && req.url.path.endsWith('/attempts')
+          ? 400
+          : null;
+      final r = await engine().syncOnce();
+      expect(r.outcome, SyncOutcome.partial);
+      expect(r.ok, isFalse);
+      expect([for (final f in r.failedSteps) f.step], ['push:attempts']);
+      expect(r.message, isNotEmpty);
+      // Bảng khác vẫn gửi, mốc last_synced được chạm, thư được tải.
+      expect(neon.table('wallet_ledger'), hasLength(1));
+      expect(
+        neon.log.any((l) => l.method == 'PATCH' && l.table == 'children'),
+        isTrue,
+      );
+      expect(r.pulledMessages, 1);
+      expect(await db.select(db.messages).get(), hasLength(1));
+      // Dòng lỗi vẫn chờ gửi lại; dòng đã gửi thì không.
+      expect(await unsynced('attempts'), 1);
+      expect(await unsynced('wallet_ledger'), 0);
+      // Báo lỗi lên server đúng một dòng.
+      final errs = neon.table('sync_errors').values.toList();
+      expect(errs, hasLength(1));
+      expect(errs.first['step'], 'push:attempts');
+      expect(errs.first['family_id'], 'fam1');
+      expect(errs.first['child_id'], childId);
+      expect(errs.first['app_version'], isNotEmpty);
+      expect((errs.first['message'] as String).length, lessThanOrEqualTo(500));
+    });
+
+    test(
+      'báo lỗi bị giảm tần suất; lỗi mới hoặc quá 6 giờ thì báo lại',
+      () async {
+        await seed();
+        neon.forceStatus = (req) =>
+            req.method == 'POST' && req.url.path.endsWith('/attempts')
+            ? 400
+            : null;
+        var now = DateTime.utc(2026, 11, 28, 9);
+        final e = SyncEngine(db: db, client: client, nowUtc: () => now);
+        await e.syncOnce();
+        await e.syncOnce();
+        expect(neon.table('sync_errors'), hasLength(1));
+        now = now.add(const Duration(hours: 7));
+        await e.syncOnce();
+        expect(neon.table('sync_errors'), hasLength(2));
+        // Sau khi server nhận lại, dòng chờ được gửi và lượt ổn.
+        neon.forceStatus = null;
+        final r = await e.syncOnce();
+        expect(r.ok, isTrue);
+        expect(await unsynced('attempts'), 0);
+      },
+    );
+
+    test('mất mạng thì dừng cả lượt, không báo lỗi lên server', () async {
+      await seed();
+      neon.dropRequest = (req) => req.url.path.contains('/rest/v1/');
+      final r = await engine().syncOnce();
+      expect(r.outcome, SyncOutcome.offline);
+      expect(neon.table('sync_errors'), isEmpty);
+    });
+
+    test('sanitizeError bỏ địa chỉ, token và cắt 500 ký tự', () {
+      final m = SyncEngine.sanitizeError(
+        'fail https://x.example/a?token=abc&b=1 Bearer abcdef '
+        '${'A' * 40} ${'z' * 600}',
+      );
+      expect(m, isNot(contains('https')));
+      expect(m, isNot(contains('abcdef')));
+      expect(m, isNot(contains('A' * 40)));
+      expect(m.length, lessThanOrEqualTo(500));
+    });
+  });
 }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timokid/core/sync/sync_providers.dart';
+import 'package:timokid/core/sync/sync_section.dart';
 import 'package:timokid/core/sync/sync_status_icon.dart';
 import 'package:timokid/features/auth/login_screen.dart';
 import 'package:timokid/features/auth/parent_settings_screen.dart';
@@ -52,13 +53,16 @@ void main() {
     await c.read(authProvider.notifier).refresh();
     await tester.pumpAndSettle();
     expect(find.textContaining('bo@example.com'), findsOneWidget);
-    expect(find.textContaining('chưa có'), findsOneWidget);
+    expect(find.text('Chưa đồng bộ'), findsOneWidget);
     await tapKey(tester, 'parent-sync-now');
     await tester.pumpAndSettle();
     expect(c.read(syncControllerProvider).status, SyncStatus.synced);
     final at = c.read(syncControllerProvider).lastSyncedAt!;
-    expect(find.textContaining(formatSyncTime(at)), findsOneWidget);
-    expect(find.textContaining('Đã đồng bộ'), findsOneWidget);
+    expect(
+      find.text('Đồng bộ lần cuối: ${formatSyncShort(at)}'),
+      findsOneWidget,
+    );
+    expect(find.text('Ổn'), findsOneWidget);
     // Mốc được lưu để lần mở app sau còn hiện.
     expect(await h.db.settingsDao.getValue(key: lastSyncedKey), isNotNull);
   });

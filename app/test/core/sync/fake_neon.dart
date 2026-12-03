@@ -214,7 +214,8 @@ class FakeNeon {
           for (final r in body as List) (r as Map).cast<String, Object?>(),
         ];
         for (final r in rows) {
-          final id = r['id'] as String;
+          // Bảng có `id` mặc định phía server (vd sync_errors): tự sinh id.
+          final id = (r['id'] ??= 'gen-$name-${t.length}') as String;
           final old = t[id];
           if (old == null) {
             t[id] = {...r};
