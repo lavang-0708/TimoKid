@@ -34,8 +34,11 @@ class NeonException implements Exception {
 }
 
 class NeonResponse {
-  NeonResponse(this.status, this.body);
+  NeonResponse(this.status, this.body, {this.headers = const {}});
   final int status;
+
+  /// Header phản hồi (khóa viết thường), vd `content-range` khi đếm dòng.
+  final Map<String, String> headers;
 
   /// JSON đã giải mã (List/Map), hoặc null nếu thân rỗng.
   final Object? body;
@@ -384,7 +387,7 @@ class NeonClient {
       );
       final decoded = _decode(res);
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        return NeonResponse(res.statusCode, decoded);
+        return NeonResponse(res.statusCode, decoded, headers: res.headers);
       }
       final err = _toError(res.statusCode, decoded);
       if (err.kind == NeonErrorKind.auth && !refreshed) {

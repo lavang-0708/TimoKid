@@ -16,6 +16,7 @@ import '../onboarding/onboarding_screen.dart';
 import '../profile/profile_picker_screen.dart';
 import '../profile/profile_service.dart';
 import 'login_screen.dart';
+import 'logout_flow.dart';
 
 /// "14:05 28/11/2026" (giờ máy).
 String formatSyncTime(DateTime t) {
@@ -90,8 +91,8 @@ class ParentSettingsScreen extends ConsumerWidget {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Đăng xuất?'),
                     content: const Text(
-                      'Dữ liệu và tiến độ vẫn còn nguyên trên máy này. '
-                      'Bạn cần đăng nhập lại để tiếp tục chơi và đồng bộ.',
+                      'Dữ liệu và tiến độ sẽ được lưu lên máy chủ trước khi '
+                      'đăng xuất. Đăng nhập lại để tải về và tiếp tục chơi.',
                     ),
                     actions: [
                       TextButton(
@@ -106,8 +107,8 @@ class ParentSettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 );
-                if (ok != true) return;
-                await ref.read(authProvider.notifier).signOut();
+                if (ok != true || !context.mounted) return;
+                if (!await saveThenSignOut(context, ref)) return;
                 // Đăng nhập bắt buộc: đăng xuất xong về màn đăng nhập.
                 if (context.mounted) context.go('${LoginScreen.route}?out=1');
               },

@@ -14,6 +14,7 @@ import '../../core/sync/sync_section.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/game_ui.dart';
 import '../auth/login_screen.dart';
+import '../auth/logout_flow.dart';
 import '../onboarding/onboarding_service.dart';
 import '../sound/music_service.dart';
 import '../sound/sound_service.dart';
@@ -127,8 +128,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
       builder: (ctx) => AlertDialog(
         title: const Text('Đăng xuất?'),
         content: const Text(
-          'Dữ liệu và tiến độ vẫn còn nguyên trên máy này. '
-          'Bạn cần đăng nhập lại để tiếp tục chơi và đồng bộ.',
+          'Dữ liệu và tiến độ sẽ được lưu lên máy chủ trước khi đăng xuất. '
+          'Đăng nhập lại để tải về và tiếp tục chơi.',
         ),
         actions: [
           TextButton(
@@ -144,9 +145,8 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         ],
       ),
     );
-    if (ok != true) return;
-    await ref.read(authProvider.notifier).signOut();
-    if (!mounted) return;
+    if (ok != true || !mounted) return;
+    if (!await saveThenSignOut(context, ref) || !mounted) return;
     final router = GoRouter.of(context);
     Navigator.of(context).pop(); // đóng hộp Cài đặt
     router.go('${LoginScreen.route}?out=1');

@@ -13,6 +13,8 @@ import 'package:http/http.dart' as http;
 
 import '../database/database_provider.dart';
 import 'neon_client.dart';
+import '../../features/onboarding/onboarding_service.dart';
+import 'restore_service.dart';
 import 'session_store.dart';
 import 'sync_config.dart';
 import 'sync_engine.dart';
@@ -36,6 +38,13 @@ final neonClientProvider = Provider<NeonClient>(
 
 final syncEngineProvider = Provider<SyncEngine>(
   (ref) => SyncEngine(
+    db: ref.watch(databaseProvider),
+    client: ref.watch(neonClientProvider),
+  ),
+);
+
+final restoreServiceProvider = Provider<RestoreService>(
+  (ref) => RestoreService(
     db: ref.watch(databaseProvider),
     client: ref.watch(neonClientProvider),
   ),
@@ -86,6 +95,7 @@ class AuthController extends Notifier<AuthState> {
     String email,
     String password, {
     bool signUp = false,
+    bool syncAfter = true,
   }) async {
     state = state.copyWith(busy: true);
     try {
@@ -106,7 +116,18 @@ class AuthController extends Notifier<AuthState> {
     }
     final sync = ref.read(syncControllerProvider.notifier);
     sync.startPeriodic();
-    unawaited(sync.syncNow());
+    // Màn đăng nhập tự đồng bộ + khôi phục ([restoreAfterLogin]).
+    if (syncAfter) unawaited(sync.syncNow());
+  }
+
+  /// Sau đăng nhập: kéo bé chính của tài khoản từ server về thay dữ liệu
+  /// trên máy (xem [RestoreService.autoRestore]). Ném [RestoreException]
+  /// (tiếng Việt) khi lỗi; dữ liệu máy giữ nguyên.
+  Future<RestoreOutcome> restoreAfterLogin() async {
+    final out = await ref.read(restoreServiceProvider).autoRestore();
+    // Đồng bộ thường: không gửi/tải trùng, chỉ làm mới mốc và trạng thái.
+    ref.read(syncControllerProvider.notifier).syncSoon();
+    return out;
   }
 
   /// Gửi email đặt lại mật khẩu. Ném [NeonException] khi lỗi.
@@ -117,19 +138,34 @@ class AuthController extends Notifier<AuthState> {
   Future<void> changePassword(String current, String next) =>
       _client.changePassword(current, next);
 
+  /// Đăng xuất rồi xóa dữ liệu bé trên máy: lần đăng nhập sau bắt đầu từ
+  /// bản trên server. Người gọi phải đã gửi dữ liệu lên (xem
+  /// `saveThenSignOut`).
   Future<void> signOut() async {
     await _client.signOut();
     state = const AuthState();
     ref.read(syncControllerProvider.notifier).reset();
     try {
-      await ref
-          .read(databaseProvider)
-          .settingsDao
-          .deleteSetting(key: lastSyncedKey);
-      await ref
-          .read(databaseProvider)
-          .settingsDao
-          .deleteSetting(key: lastErrorKey);
+      final db = ref.read(databaseProvider);
+      await db.transaction(() async {
+        await db.deleteAllChildData();
+        for (final k in [
+          lastSyncedKey,
+          lastErrorKey,
+          settingsMarkKey,
+          messagesMarkKey,
+          childrenMarkKey,
+          customQuestionsMarkKey,
+        ]) {
+          await db.settingsDao.deleteSetting(key: k);
+        }
+        // Về trạng thái máy mới: một bé trống, chưa mở đầu.
+        await db.ensureSeeded();
+        await db.settingsDao.setValue(
+          key: OnboardingService.onboardingCompletedKey,
+          value: 'false',
+        );
+      });
     } on Object {
       // bỏ qua
     }
