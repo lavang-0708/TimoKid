@@ -55,8 +55,11 @@ const bool syncExtraTablesEnabled = true;
 /// bảng này và đề ngày không có câu tự soạn. Bật bằng cách đổi thành `true`.
 const bool customQuestionsEnabled = true;
 
-/// Phiên bản app gửi kèm báo lỗi đồng bộ (giữ khớp `pubspec.yaml`).
-const String appVersion = '0.1.0+1';
+/// Phiên bản app gửi kèm báo lỗi đồng bộ (release.yml truyền APP_VERSION từ tag).
+const String appVersion = String.fromEnvironment(
+  'APP_VERSION',
+  defaultValue: 'dev',
+);
 
 /// Cùng bước + cùng nội dung lỗi chỉ báo lên server một lần trong khoảng này.
 const Duration syncErrorReportEvery = Duration(hours: 6);
