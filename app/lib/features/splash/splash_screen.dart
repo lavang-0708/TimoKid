@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
       for (final p in [
         'assets/images/backgrounds/room_v3.webp',
-        'assets/images/town/town_v3.webp',
+        'assets/images/backgrounds/town_v3.webp',
       ]) {
         precacheImage(AssetImage(p), context, onError: (_, _) {});
       }

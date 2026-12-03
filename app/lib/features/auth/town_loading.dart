@@ -43,7 +43,7 @@ class _TownLoadingState extends State<TownLoading>
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/images/town/town_v3.webp',
+          'assets/images/backgrounds/town_v3.webp',
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF9ED8F5)),
         ),
