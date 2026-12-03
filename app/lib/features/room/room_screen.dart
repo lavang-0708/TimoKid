@@ -1624,18 +1624,6 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                             if (mounted) _refresh();
                           },
                         ),
-                        const SizedBox(height: 4),
-                        MailHudButton(
-                          key: const Key('room-mail-button'),
-                          showDot: _mailDot,
-                          onPressed: () async {
-                            final id = _childId;
-                            if (id == null) return;
-                            ref.read(soundServiceProvider).playTap();
-                            await showMailboxDialog(context, id);
-                            if (mounted) _refresh();
-                          },
-                        ),
                       ],
                     ),
                     const SizedBox(width: 8),
@@ -1798,8 +1786,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                 ),
               ),
             ),
-          // Sổ sticker (T4-03): nút góc dưới phải, chỗ trống của sàn phòng
-          // (hàng nút trên đã đầy ở màn nhỏ).
+          // Hộp thư, Chụp, Album, Sổ sticker (T4-03): hàng nút góc dưới phải, chỗ
+          // trống của sàn phòng (hàng nút trên đã đầy ở màn nhỏ; Hộp thư không
+          // đặt ở cột trái vì che Đèn sao).
           if (!_arranging)
             Positioned(
               right: 8,
@@ -1809,6 +1798,18 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    MailHudButton(
+                      key: const Key('room-mail-button'),
+                      showDot: _mailDot,
+                      onPressed: () async {
+                        final id = _childId;
+                        if (id == null) return;
+                        ref.read(soundServiceProvider).playTap();
+                        await showMailboxDialog(context, id);
+                        if (mounted) _refresh();
+                      },
+                    ),
+                    const SizedBox(width: 6),
                     GameRoundButton(
                       key: const Key('room-photo-button'),
                       icon: Icons.photo_camera_rounded,

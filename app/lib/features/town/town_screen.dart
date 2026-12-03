@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -338,65 +340,77 @@ class _TownScreenState extends ConsumerState<TownScreen> {
                     // nhãn) thay vì bị cắt ở màn thấp.
                     Align(
                       alignment: Alignment.topLeft,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.topLeft,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            const SettingsHudButton(
-                              key: Key('settings-button'),
-                              asRoundButton: true,
-                            ),
-                            const SizedBox(height: 4),
-                            GameRoundButton(
-                              key: const Key('town-practice-button'),
-                              icon: Icons.menu_book_rounded,
-                              color: const Color(0xFF8E6BBF),
-                              label: 'Ôn luyện',
-                              tooltip: 'Ôn luyện',
-                              onPressed: () {
-                                _tap();
-                                context.go(PracticeScreen.route);
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            GameRoundButton(
-                              key: const Key('town-arena-button'),
-                              icon: Icons.emoji_events,
-                              color: const Color(0xFFF0A23B),
-                              label: 'Đấu trường',
-                              tooltip: 'Đấu trường TIMO',
-                              onPressed: () {
-                                _tap();
-                                context.go(ArenaLobbyScreen.route);
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            const SizedBox(height: 4),
-                            GameRoundButton(
-                              key: const Key('town-leaderboard-button'),
-                              icon: Icons.emoji_events_rounded,
-                              image: leaderboardIconAsset,
-                              color: const Color(0xFFFFA65C),
-                              label: 'Vinh danh',
-                              tooltip: 'Bảng vinh danh',
-                              onPressed: () {
-                                _tap();
-                                context.go(LeaderboardScreen.route);
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            const SizedBox(height: 4),
-                            StickerHudButton(
-                              key: const Key('sticker-book-button'),
-                              onPressed: () async {
-                                await context.push('/stickers');
-                                if (mounted) _refresh();
-                              },
-                            ),
-                          ],
+                      // Cột dừng phía trên biển "Nhà của ..." (co nút lại ở
+                      // màn thấp) để không chồng lên biển.
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: math.max(
+                            120,
+                            townRoomSignTop(MediaQuery.sizeOf(context)) -
+                                MediaQuery.paddingOf(context).top -
+                                10,
+                          ),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.topLeft,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const SettingsHudButton(
+                                key: Key('settings-button'),
+                                asRoundButton: true,
+                              ),
+                              const SizedBox(height: 4),
+                              GameRoundButton(
+                                key: const Key('town-practice-button'),
+                                icon: Icons.menu_book_rounded,
+                                color: const Color(0xFF8E6BBF),
+                                label: 'Ôn luyện',
+                                tooltip: 'Ôn luyện',
+                                onPressed: () {
+                                  _tap();
+                                  context.go(PracticeScreen.route);
+                                },
+                              ),
+                              const SizedBox(height: 4),
+                              GameRoundButton(
+                                key: const Key('town-arena-button'),
+                                icon: Icons.emoji_events,
+                                color: const Color(0xFFF0A23B),
+                                label: 'Đấu trường',
+                                tooltip: 'Đấu trường TIMO',
+                                onPressed: () {
+                                  _tap();
+                                  context.go(ArenaLobbyScreen.route);
+                                },
+                              ),
+                              const SizedBox(height: 4),
+                              const SizedBox(height: 4),
+                              GameRoundButton(
+                                key: const Key('town-leaderboard-button'),
+                                icon: Icons.emoji_events_rounded,
+                                image: leaderboardIconAsset,
+                                color: const Color(0xFFFFA65C),
+                                label: 'Vinh danh',
+                                tooltip: 'Bảng vinh danh',
+                                onPressed: () {
+                                  _tap();
+                                  context.go(LeaderboardScreen.route);
+                                },
+                              ),
+                              const SizedBox(height: 4),
+                              const SizedBox(height: 4),
+                              StickerHudButton(
+                                key: const Key('sticker-book-button'),
+                                onPressed: () async {
+                                  await context.push('/stickers');
+                                  if (mounted) _refresh();
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

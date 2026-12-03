@@ -307,8 +307,8 @@ void main() {
       box.top + f.dy / 900 * box.height,
     );
     final before = tester.getRect(find.byKey(const Key('room-character')));
-    // Chạm sàn phía phải thảm (khung 1600x900).
-    await tester.tapAt(frameToScreen(const Offset(1000, 840)));
+    // Chạm sàn phía phải thảm (khung 1600x900), chừa hàng nút góc dưới phải.
+    await tester.tapAt(frameToScreen(const Offset(900, 840)));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     final after = tester.getRect(find.byKey(const Key('room-character')));
@@ -524,10 +524,11 @@ void main() {
     addTearDown(() => AnimationGate.enabled = false);
     await pumpRoom(tester, settle: false);
     final box = tester.getRect(find.byKey(const Key('room-floor')));
-    // Chạm xa về phía trước bên phải: đi xuống-phải (khung `dr`).
+    // Chạm xa về phía trước bên phải (chừa hàng nút góc dưới phải): đi
+    // xuống-phải (khung `dr`).
     await tester.tapAt(
       Offset(
-        box.left + 1100 / 1600 * box.width,
+        box.left + 900 / 1600 * box.width,
         box.top + 860 / 900 * box.height,
       ),
     );
