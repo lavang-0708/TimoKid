@@ -5,6 +5,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,10 @@ final syncEngineProvider = Provider<SyncEngine>(
 /// Khóa `settings` (chung, chỉ trên máy): mốc đồng bộ thành công gần nhất
 /// (ISO-8601 UTC) để Cài đặt của bố/mẹ hiện được cả sau khi mở lại app.
 const lastSyncedKey = 'sync_last_synced_at';
+
+/// Khóa `settings` (chung, chỉ trên máy): kết quả lượt đồng bộ gần nhất nếu
+/// không ổn, dạng JSON `{status, steps, message}`; xóa khi đồng bộ ổn.
+const lastErrorKey = 'sync_last_error';
 
 // ------------------------------------------------------------- đăng nhập
 
@@ -121,6 +126,10 @@ class AuthController extends Notifier<AuthState> {
           .read(databaseProvider)
           .settingsDao
           .deleteSetting(key: lastSyncedKey);
+      await ref
+          .read(databaseProvider)
+          .settingsDao
+          .deleteSetting(key: lastErrorKey);
     } on Object {
       // bỏ qua
     }
@@ -133,7 +142,15 @@ final authProvider = NotifierProvider<AuthController, AuthState>(
 
 // ------------------------------------------------------------- đồng bộ
 
-enum SyncStatus { signedOut, syncing, synced, offline, error, needsLogin }
+enum SyncStatus {
+  signedOut,
+  syncing,
+  synced,
+  partial,
+  offline,
+  error,
+  needsLogin,
+}
 
 class SyncState {
   const SyncState({
@@ -141,11 +158,15 @@ class SyncState {
     this.lastSyncedAt,
     this.message,
     this.revision = 0,
+    this.failedSteps = const [],
   });
 
   final SyncStatus status;
   final DateTime? lastSyncedAt;
   final String? message;
+
+  /// Tên các bước lỗi của lượt gần nhất (khi [SyncStatus.partial]).
+  final List<String> failedSteps;
 
   /// Tăng sau mỗi lần đồng bộ xong (thành công) để màn hình tải lại
   /// (vd hiện chấm đỏ khi có thư mới).
@@ -156,11 +177,13 @@ class SyncState {
     DateTime? lastSyncedAt,
     String? message,
     int? revision,
+    List<String>? failedSteps,
   }) => SyncState(
     status: status ?? this.status,
     lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
     message: message,
     revision: revision ?? this.revision,
+    failedSteps: failedSteps ?? this.failedSteps,
   );
 }
 
@@ -186,6 +209,27 @@ class SyncController extends Notifier<SyncState> {
     state = state.copyWith(lastSyncedAt: at, message: state.message);
   }
 
+  /// Nạp lỗi đồng bộ gần nhất đã lưu (lúc mở app), nếu phiên chưa đồng bộ.
+  void seedLastError(String raw) {
+    if (state.status != SyncStatus.signedOut) return;
+    try {
+      final m = jsonDecode(raw);
+      if (m is! Map) return;
+      state = SyncState(
+        status: m['status'] == 'partial'
+            ? SyncStatus.partial
+            : m['status'] == 'offline'
+            ? SyncStatus.offline
+            : SyncStatus.error,
+        lastSyncedAt: state.lastSyncedAt,
+        message: m['message'] as String?,
+        failedSteps: [for (final x in (m['steps'] as List? ?? [])) '$x'],
+      );
+    } on Object {
+      // bỏ qua
+    }
+  }
+
   /// Bắt đầu đồng bộ định kỳ (mỗi 15 phút khi app đang mở).
   void startPeriodic() {
     _timer?.cancel();
@@ -206,6 +250,26 @@ class SyncController extends Notifier<SyncState> {
           .setValue(key: lastSyncedKey, value: at.toUtc().toIso8601String());
     } on Object {
       // không lưu được mốc thì thôi, việc đồng bộ vẫn xong
+    }
+  }
+
+  Future<void> _saveError(String? status, SyncResult r) async {
+    try {
+      final dao = ref.read(databaseProvider).settingsDao;
+      if (status == null) {
+        await dao.deleteSetting(key: lastErrorKey);
+      } else {
+        await dao.setValue(
+          key: lastErrorKey,
+          value: jsonEncode({
+            'status': status,
+            'steps': [for (final f in r.failedSteps) f.step],
+            'message': r.message,
+          }),
+        );
+      }
+    } on Object {
+      // không lưu được thì thôi
     }
   }
 
@@ -231,11 +295,23 @@ class SyncController extends Notifier<SyncState> {
           revision: state.revision + 1,
         );
         unawaited(_saveLastSynced(at));
+        unawaited(_saveError(null, result));
+      case SyncOutcome.partial:
+        // Thư/câu hỏi có thể đã về: vẫn tăng revision; mốc "lần cuối" chỉ
+        // cập nhật khi đồng bộ ổn hoàn toàn.
+        state = before.copyWith(
+          status: SyncStatus.partial,
+          message: result.message,
+          revision: state.revision + 1,
+          failedSteps: [for (final f in result.failedSteps) f.step],
+        );
+        unawaited(_saveError('partial', result));
       case SyncOutcome.offline:
         state = before.copyWith(
           status: SyncStatus.offline,
           message: result.message,
         );
+        unawaited(_saveError('offline', result));
       case SyncOutcome.needsLogin:
         state = before.copyWith(
           status: SyncStatus.needsLogin,
@@ -246,6 +322,7 @@ class SyncController extends Notifier<SyncState> {
           status: SyncStatus.error,
           message: result.message,
         );
+        unawaited(_saveError('error', result));
       case SyncOutcome.notSignedIn:
         state = SyncState(revision: state.revision);
     }
@@ -288,6 +365,13 @@ class _SyncHostState extends ConsumerState<SyncHost>
       final at = raw == null ? null : DateTime.tryParse(raw);
       if (at != null && mounted) {
         ref.read(syncControllerProvider.notifier).seedLastSynced(at.toLocal());
+      }
+      final err = await ref
+          .read(databaseProvider)
+          .settingsDao
+          .getValue(key: lastErrorKey);
+      if (err != null && mounted) {
+        ref.read(syncControllerProvider.notifier).seedLastError(err);
       }
     } on Object {
       // bỏ qua

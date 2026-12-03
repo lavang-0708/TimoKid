@@ -54,3 +54,9 @@ const bool syncExtraTablesEnabled = true;
 /// server trả 404 và làm hỏng mọi lần đồng bộ). Khi tắt: không gọi mạng cho
 /// bảng này và đề ngày không có câu tự soạn. Bật bằng cách đổi thành `true`.
 const bool customQuestionsEnabled = true;
+
+/// Phiên bản app gửi kèm báo lỗi đồng bộ (giữ khớp `pubspec.yaml`).
+const String appVersion = '0.1.0+1';
+
+/// Cùng bước + cùng nội dung lỗi chỉ báo lên server một lần trong khoảng này.
+const Duration syncErrorReportEvery = Duration(hours: 6);

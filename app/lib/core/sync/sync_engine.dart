@@ -81,7 +81,16 @@ String _localValue(Object? server, String? existingRaw) {
   return jsonEncode(server);
 }
 
-enum SyncOutcome { ok, offline, needsLogin, error, notSignedIn }
+/// [partial]: có bước lỗi riêng lẻ (vd server từ chối một bảng) nhưng các
+/// bước còn lại vẫn chạy xong; dòng của bảng lỗi vẫn chờ gửi lại.
+enum SyncOutcome { ok, partial, offline, needsLogin, error, notSignedIn }
+
+/// Một bước của lượt đồng bộ bị lỗi (tên dạng `push:attempts`, `pull:messages`).
+class FailedStep {
+  const FailedStep(this.step, this.message);
+  final String step;
+  final String message;
+}
 
 class SyncResult {
   const SyncResult(
@@ -91,6 +100,7 @@ class SyncResult {
     this.pulledSettings = 0,
     this.pulledMessages = 0,
     this.pulledCustomQuestions = 0,
+    this.failedSteps = const [],
   });
 
   final SyncOutcome outcome;
@@ -101,6 +111,9 @@ class SyncResult {
   final int pulledSettings;
   final int pulledMessages;
   final int pulledCustomQuestions;
+
+  /// Các bước lỗi (rỗng khi [SyncOutcome.ok]); lỗi đầu tiên ở [message].
+  final List<FailedStep> failedSteps;
 
   bool get ok => outcome == SyncOutcome.ok;
   int get totalPushed => pushed.values.fold(0, (a, b) => a + b);
@@ -164,6 +177,7 @@ class SyncEngine {
 
   bool _running = false;
   bool _familyEnsured = false;
+  String? _familyId;
 
   /// Chạy một lượt đồng bộ. Không bao giờ ném lỗi (trả [SyncResult]).
   Future<SyncResult> syncOnce() async {
@@ -174,29 +188,59 @@ class SyncEngine {
         return const SyncResult(SyncOutcome.notSignedIn);
       }
       if (!_familyEnsured) {
-        await client.ensureFamily();
+        _familyId = await client.ensureFamily();
         _familyEnsured = true;
       }
       final pushed = <String, int>{};
+      final failed = <FailedStep>[];
+
+      /// Chạy một bước riêng: lỗi server/dữ liệu chỉ ghi nhận rồi đi tiếp;
+      /// mất mạng hoặc hết phiên thì dừng cả lượt (ném lại).
+      Future<T?> step<T>(String name, Future<T> Function() run) async {
+        try {
+          return await run();
+        } on NeonException catch (e) {
+          if (e.kind == NeonErrorKind.network || e.kind == NeonErrorKind.auth) {
+            rethrow;
+          }
+          failed.add(FailedStep(name, e.message));
+        } on Object catch (e) {
+          failed.add(FailedStep(name, '$e'));
+        }
+        return null;
+      }
+
       // Cài đặt tải về trước để id dòng khớp server (chỉ mục duy nhất của
       // `settings` là chỉ mục biểu thức nên không upsert theo khóa được)
       // và không gửi đè giá trị mới hơn của bố.
-      final ps = await _pullSettings();
+      final ps = await step('pull:settings', _pullSettings) ?? 0;
       // Tên và lớp bố sửa trên web admin.
-      await _pullChildren();
+      await step('pull:children', _pullChildren);
       for (final spec in _specs()) {
-        final n = await _push(spec);
-        if (n > 0) pushed[spec.table] = n;
+        final n = await step('push:${spec.sqlTable}', () => _push(spec)) ?? 0;
+        if (n > 0) pushed[spec.table] = (pushed[spec.table] ?? 0) + n;
         if (spec.table == 'settings') {
-          final m = await _pushOpenedMessages();
+          final m = await step('push:messages', _pushOpenedMessages) ?? 0;
           if (m > 0) pushed['messages'] = m;
         }
       }
-      await _touchLastSynced();
-      final pm = await _pullMessages();
-      final pc = customQuestions ? await _pullCustomQuestions() : 0;
+      await step('touch:children', _touchLastSynced);
+      final pm = await step('pull:messages', _pullMessages) ?? 0;
+      final pc = customQuestions
+          ? await step('pull:custom_questions', _pullCustomQuestions) ?? 0
+          : 0;
+      if (failed.isNotEmpty) await _reportErrors(failed);
       return SyncResult(
-        SyncOutcome.ok,
+        // Mọi bước tải (luôn gọi server) đều lỗi: server hỏng/ngủ, là lỗi
+        // chung chứ không phải "một phần".
+        failed.isEmpty
+            ? SyncOutcome.ok
+            : failed.where((f) => f.step.startsWith('pull:')).length >=
+                  (customQuestions ? 4 : 3)
+            ? SyncOutcome.error
+            : SyncOutcome.partial,
+        message: failed.isEmpty ? null : failed.first.message,
+        failedSteps: failed,
         pushed: pushed,
         pulledSettings: ps,
         pulledMessages: pm,
@@ -212,6 +256,88 @@ class SyncEngine {
       return SyncResult(SyncOutcome.error, message: '$e');
     } finally {
       _running = false;
+    }
+  }
+
+  // ------------------------------------------------------ báo lỗi lên server
+
+  /// Cắt gọn thông điệp lỗi trước khi gửi: bỏ địa chỉ (kèm query), token dài.
+  static String sanitizeError(String raw) {
+    var m = raw
+        .replaceAll(RegExp(r'https?://\S+'), '[url]')
+        .replaceAll(
+          RegExp(r'(bearer|token|cookie)[=:\s]+\S+', caseSensitive: false),
+          r'$1=[...]',
+        )
+        .replaceAll(RegExp(r'[A-Za-z0-9_\-.=]{32,}'), '[...]')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (m.isEmpty) m = 'lỗi không rõ';
+    return m.length > 500 ? m.substring(0, 500) : m;
+  }
+
+  Future<String?> _resolveFamilyId() async {
+    final cached = _familyId;
+    if (cached != null && cached.isNotEmpty) return cached;
+    final res = await client.api(
+      'GET',
+      'families',
+      query: {'select': 'id', 'limit': '1'},
+    );
+    final b = res.body;
+    if (b is List && b.isNotEmpty && b.first is Map) {
+      return _familyId = (b.first as Map)['id'] as String?;
+    }
+    return null;
+  }
+
+  /// Ghi lỗi lên bảng `sync_errors` (mỗi bước lỗi một dòng mỗi lượt, cùng
+  /// bước + cùng nội dung không báo lại trong 6 giờ). Không bao giờ ném lỗi.
+  Future<void> _reportErrors(List<FailedStep> failed) async {
+    try {
+      final familyId = await _resolveFamilyId();
+      if (familyId == null) return;
+      final child = await db.childrenDao.getFirstChild();
+      final now = _nowUtc();
+      for (final f in failed) {
+        final step = f.step.length > 60 ? f.step.substring(0, 60) : f.step;
+        final msg = sanitizeError(f.message);
+        final key = 'sync_errrep_${step.replaceAll(':', '_')}';
+        final raw = await db.settingsDao.getValue(key: key);
+        final prev = raw == null ? null : _jsonOrRaw(raw);
+        if (prev is Map && prev['msg'] == msg) {
+          final at = DateTime.tryParse('${prev['at']}');
+          if (at != null && now.difference(at) < syncErrorReportEvery) continue;
+        }
+        // Ghi mốc trước khi gửi: báo lỗi hỏng cũng không bị lặp mỗi lượt.
+        await db.settingsDao.setValue(
+          key: key,
+          value: jsonEncode({'msg': msg, 'at': now.toIso8601String()}),
+        );
+        Future<void> post(String? childId) => client.api(
+          'POST',
+          'sync_errors',
+          body: [
+            {
+              'family_id': familyId,
+              'child_id': childId,
+              'step': step,
+              'message': msg,
+              'app_version': appVersion,
+            },
+          ],
+          prefer: 'return=minimal',
+        );
+        try {
+          await post(child?.id);
+        } on NeonException catch (e) {
+          // Bé chưa có trên server (khóa ngoại) thì báo không kèm bé.
+          if (child == null || e.kind != NeonErrorKind.client) rethrow;
+          await post(null);
+        }
+      }
+    } on Object {
+      // báo lỗi chỉ là nỗ lực tốt nhất
     }
   }
 

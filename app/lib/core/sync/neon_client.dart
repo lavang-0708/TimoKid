@@ -397,8 +397,18 @@ class NeonClient {
   }
 
   /// Lấy hoặc tạo gia đình của tài khoản (gọi ngay sau đăng nhập).
-  Future<void> ensureFamily() =>
-      api('POST', 'rpc/ensure_family', body: {'p_display_name': ''});
+  /// Trả id gia đình nếu đọc được từ phản hồi.
+  Future<String?> ensureFamily() async {
+    final res = await api(
+      'POST',
+      'rpc/ensure_family',
+      body: {'p_display_name': ''},
+    );
+    var b = res.body;
+    if (b is List && b.isNotEmpty) b = b.first;
+    if (b is Map) b = b['id'] ?? b['ensure_family'];
+    return b is String && b.isNotEmpty ? b : null;
+  }
 }
 
 String authMessageVi(String? code, String fallback, {int? status}) {

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/database/database_provider.dart';
 import '../../core/sync/sync_providers.dart';
+import '../../core/sync/sync_section.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/game_ui.dart';
 import '../auth/login_screen.dart';
@@ -299,6 +300,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                 _music,
                 _setMusic,
               ),
+              const SyncSection(),
             ],
           ),
         ),
