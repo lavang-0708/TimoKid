@@ -67,7 +67,7 @@ void main() {
     expect(await h.db.settingsDao.getValue(key: lastSyncedKey), isNotNull);
   });
 
-  testWidgets('đăng xuất: hỏi xác nhận, nói rõ dữ liệu còn trên máy', (
+  testWidgets('đăng xuất: hỏi xác nhận, nói rõ dữ liệu được lưu lên máy chủ', (
     tester,
   ) async {
     h.signIn();
@@ -75,7 +75,7 @@ void main() {
     await c.read(authProvider.notifier).refresh();
     await tester.pumpAndSettle();
     await tapKey(tester, 'parent-logout');
-    expect(find.textContaining('vẫn còn nguyên trên máy'), findsOneWidget);
+    expect(find.textContaining('lưu lên máy chủ trước khi'), findsOneWidget);
     // Hủy thì vẫn đăng nhập.
     await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();

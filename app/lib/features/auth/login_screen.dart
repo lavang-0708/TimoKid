@@ -10,6 +10,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/sync/neon_client.dart';
+import '../../core/sync/restore_service.dart';
+import '../../core/database/database_provider.dart';
+import '../onboarding/onboarding_screen.dart';
+import '../onboarding/onboarding_service.dart';
+import '../room/room_screen.dart';
+import '../town/town_screen.dart';
+import 'town_loading.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -38,7 +45,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _confirm = TextEditingController();
   bool _signUp = false;
   bool _busy = false;
+  bool _restoring = false;
   String? _error;
+  String? _restoreError;
 
   @override
   void initState() {
@@ -118,8 +127,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref
           .read(authProvider.notifier)
-          .signIn(email, password, signUp: _signUp);
-      if (mounted) _leave();
+          .signIn(email, password, signUp: _signUp, syncAfter: false);
+      if (mounted) await _restore();
     } on NeonException catch (e) {
       if (mounted) {
         setState(() {
@@ -127,6 +136,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _error = errorText(e);
         });
       }
+    }
+  }
+
+  /// Sau đăng nhập: khôi phục dữ liệu bé chính từ server nếu máy chưa có
+  /// (cài lại app), rồi vào thẳng Phòng; không có gì để khôi phục thì đi
+  /// tiếp như trước (mở đầu cho máy mới). Lỗi thì hiện thông báo + Thử lại,
+  /// không tự chuyển sang mở đầu.
+  Future<void> _restore() async {
+    setState(() {
+      _restoring = true;
+      _restoreError = null;
+    });
+    try {
+      final out = await ref.read(authProvider.notifier).restoreAfterLogin();
+      if (!mounted) return;
+      if (out == RestoreOutcome.restored ||
+          (out == RestoreOutcome.sameChild && widget.next != null)) {
+        // Có dữ liệu của tài khoản trên máy: vào thẳng Thị trấn.
+        context.go(TownScreen.route);
+      } else if (widget.next == RoomScreen.route &&
+          !await OnboardingService(db: ref.read(databaseProvider))
+              .isCompleted()) {
+        // Vừa đăng xuất (máy về trạng thái mới) và tài khoản chưa có bé.
+        if (mounted) context.go(OnboardingScreen.route);
+      } else {
+        _leave();
+      }
+    } on RestoreException catch (e) {
+      if (mounted) setState(() => _restoreError = e.message);
     }
   }
 
@@ -362,8 +400,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ],
   );
 
+  Widget _restoringPanel() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...[
+            Text(
+              _restoreError!,
+              key: const Key('login-restore-error'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFFC62828),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              key: const Key('login-restore-retry'),
+              onPressed: _restore,
+              child: const Text('Thử lại'),
+            ),
+            if (widget.next == null)
+              TextButton(
+                key: const Key('login-restore-skip'),
+                onPressed: _leave,
+                child: const Text('Bỏ qua'),
+              ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (_restoring) {
+      return Scaffold(
+        key: const Key('login-screen'),
+        backgroundColor: AppTheme.cream,
+        body: _restoreError == null
+            ? const TownLoading()
+            : SafeArea(child: _restoringPanel()),
+      );
+    }
     return Scaffold(
       key: const Key('login-screen'),
       backgroundColor: AppTheme.cream,

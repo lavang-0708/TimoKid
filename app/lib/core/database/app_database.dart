@@ -256,6 +256,33 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Xóa toàn bộ dữ liệu của mọi bé trên máy (hồ sơ, bài làm, ví, tiến độ,
+  /// sổ ôn tập, đề ngày, đồ, pet, đấu trường, thư, câu tự soạn và cài đặt
+  /// theo bé). CHỈ dùng khi khôi phục từ server (`RestoreService`): gọi
+  /// trong một giao dịch của người gọi. Cài đặt chung (`child_id` null:
+  /// âm thanh, mốc đồng bộ, mức thưởng...) và bảng `photos` được giữ.
+  /// `attempts`/`wallet_ledger` chặn DELETE bằng trigger nên tạm bỏ trigger
+  /// rồi tạo lại ngay; giao dịch lỗi thì mọi thứ về như cũ.
+  Future<void> deleteAllChildData() async {
+    await customStatement('DROP TRIGGER IF EXISTS attempts_no_delete');
+    await customStatement('DROP TRIGGER IF EXISTS wallet_ledger_no_delete');
+    await delete(attempts).go();
+    await delete(walletLedger).go();
+    await _createAppendOnlyTriggers();
+    await delete(skillProgress).go();
+    await delete(reviewQueue).go();
+    // Trigger xóa sổ ôn tập vừa ghi bia mộ: không có gì để gửi nữa.
+    await delete(reviewTombstones).go();
+    await delete(dailySets).go();
+    await delete(inventory).go();
+    await delete(arenaAttempts).go();
+    await delete(pets).go();
+    await delete(messages).go();
+    await delete(customQuestions).go();
+    await (delete(settings)..where((t) => t.childId.isNotNull())).go();
+    await delete(children).go();
+  }
+
   /// Bảng có sửa (đồng bộ lên server bằng upsert): bất kỳ UPDATE nào
   /// không tự đặt `synced` đều đặt lại `synced = 0` để lần đồng bộ sau
   /// gửi lại dòng đó. Bộ đồng bộ đánh dấu đã gửi bằng UPDATE đổi

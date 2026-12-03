@@ -229,32 +229,87 @@ class FakeNeon {
         }
         return http.Response('', 201);
       case 'PATCH':
-        final id = req.url.queryParameters['id'] ?? '';
-        final ids = id.startsWith('eq.')
-            ? [id.substring(3)]
-            : id.substring(4, id.length - 1).split(',');
-        for (final x in ids) {
-          t[x]?.addAll((body as Map).cast<String, Object?>());
+        final pq = req.url.queryParameters;
+        final id = pq['id'] ?? '';
+        List<Map<String, Object?>> hit;
+        if (id.startsWith('eq.') || id.startsWith('in.(')) {
+          final ids = id.startsWith('eq.')
+              ? [id.substring(3)]
+              : id.substring(4, id.length - 1).split(',');
+          hit = [
+            for (final x in ids)
+              if (t[x] != null) t[x]!,
+          ];
+        } else {
+          hit = _filter(t.values.toList(), pq);
+        }
+        for (final row in hit) {
+          row.addAll((body as Map).cast<String, Object?>());
+        }
+        if ((req.headers['Prefer'] ?? '').contains('return=representation')) {
+          return _json(hit);
         }
         return http.Response('', 204);
       case 'GET':
+        final q = req.url.queryParameters;
         var rows = t.values.toList();
-        final f = req.url.queryParameters['updated_at'];
-        if (f != null) {
-          final mark = DateTime.parse(f.substring(3));
-          rows = [
-            for (final r in rows)
-              if (DateTime.parse(r['updated_at'] as String).isAfter(mark)) r,
-          ];
+        rows = _filter(rows, q);
+        if (q['order'] == 'id.asc' || q['order'] == 'created_at.asc') {
+          final k = q['order']!.split('.').first;
+          rows.sort((a, b) => '${a[k]}'.compareTo('${b[k]}'));
+        } else {
+          // Mặc định theo updated_at (bảng chỉ-thêm không có thì created_at).
+          String stamp(Map<String, Object?> r) =>
+              '${r['updated_at'] ?? r['created_at'] ?? '1970-01-01T00:00:00Z'}';
+          rows.sort(
+            (a, b) =>
+                DateTime.parse(stamp(a)).compareTo(DateTime.parse(stamp(b))),
+          );
         }
-        rows.sort(
-          (a, b) =>
-              DateTime.parse(a['updated_at'] as String)
-                  .compareTo(DateTime.parse(b['updated_at'] as String)),
-        );
-        return _json(rows);
+        final total = rows.length;
+        final offset = int.tryParse(q['offset'] ?? '') ?? 0;
+        final limit = int.tryParse(q['limit'] ?? '');
+        rows = rows.skip(offset).toList();
+        if (limit != null && rows.length > limit) rows = rows.sublist(0, limit);
+        final counted = (req.headers['Prefer'] ?? '').contains('count=exact');
+        return _json(rows, 200, {
+          if (counted)
+            'content-range':
+                '${rows.isEmpty ? '*' : '$offset-${offset + rows.length - 1}'}/$total',
+        });
     }
     return http.Response('', 404);
+  }
+
+  /// Bộ lọc PostgREST tối thiểu: `cột=eq.x`, `is.null`, `updated_at=gt.<giờ>`.
+  List<Map<String, Object?>> _filter(
+    List<Map<String, Object?>> input,
+    Map<String, String> q,
+  ) {
+    var rows = input;
+    const reserved = {'select', 'order', 'limit', 'offset'};
+    for (final e in q.entries) {
+      if (reserved.contains(e.key)) continue;
+      final v = e.value;
+      if (e.key == 'updated_at' && v.startsWith('gt.')) {
+        final mark = DateTime.parse(v.substring(3));
+        rows = [
+          for (final r in rows)
+            if (DateTime.parse(r['updated_at'] as String).isAfter(mark)) r,
+        ];
+      } else if (v == 'is.null') {
+        rows = [
+          for (final r in rows)
+            if (r[e.key] == null) r,
+        ];
+      } else if (v.startsWith('eq.')) {
+        rows = [
+          for (final r in rows)
+            if ('${r[e.key]}' == v.substring(3)) r,
+        ];
+      }
+    }
+    return rows;
   }
 
   /// Máy khách đã đăng nhập sẵn (cookie đã có trong kho).

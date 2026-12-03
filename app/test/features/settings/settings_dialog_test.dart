@@ -117,7 +117,7 @@ void main() {
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('settings-logout')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('vẫn còn nguyên trên máy'), findsOneWidget);
+    expect(find.textContaining('lưu lên máy chủ trước khi'), findsOneWidget);
     await tester.tap(find.byKey(const Key('settings-logout-cancel')));
     await tester.pumpAndSettle();
     expect(c.read(authProvider).signedIn, isTrue);
